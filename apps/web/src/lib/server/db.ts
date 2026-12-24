@@ -1,4 +1,5 @@
 import { error } from '@sveltejs/kit';
+import { env } from 'cloudflare:workers';
 
 export interface EventRow {
 	id: string;
@@ -16,11 +17,13 @@ export interface SourceRow {
 	token: string;
 }
 
-export function db(platform: App.Platform | undefined): D1Database {
-	const d1 = platform?.env.DB;
-	if (!d1) error(500, 'The app is running without its database binding (DB). Check cloudflare.config.ts.');
-	return d1;
+// Decision (code): adapter-cloudflare 10 no longer passes `platform`; bindings come from `cloudflare:workers`.
+export function db(): D1Database {
+	if (!env.DB) error(500, 'The app is running without its database binding (DB). Check cloudflare.config.ts.');
+	return env.DB;
 }
+
+export const relayUrl = () => env.RELAY_URL;
 
 /** Wraps a read so a D1 outage becomes a plain 503 page instead of a stack trace. */
 export async function read<T>(what: string, run: () => Promise<T>): Promise<T> {

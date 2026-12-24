@@ -1,10 +1,10 @@
-import { db, type EventRow, read, type SourceRow } from '#lib/server/db.js';
+import { db, type EventRow, read, relayUrl, type SourceRow } from '#lib/server/db.js';
 import type { PageServerLoad } from './$types';
 
 const PAGE = 50;
 
-export const load: PageServerLoad = async ({ platform, url }) => {
-	const d1 = db(platform);
+export const load: PageServerLoad = async ({ url }) => {
+	const d1 = db();
 	const before = url.searchParams.get('before');
 	const dayAgo = Date.now() - 86_400_000;
 
@@ -31,7 +31,7 @@ export const load: PageServerLoad = async ({ platform, url }) => {
 		paged: before !== null,
 		today: today ?? 0,
 		sources: sources.results,
-		relayUrl: platform?.env.RELAY_URL ?? '',
+		relayUrl: relayUrl(),
 		now: Date.now(),
 	};
 };

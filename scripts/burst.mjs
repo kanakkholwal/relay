@@ -2,6 +2,7 @@
 // Brief's test: send 100 events within 10 seconds, then check every accepted one is recorded.
 // Usage: node scripts/burst.mjs <ingest-url> [--count 100] [--seconds 10] [--verify local|remote]
 import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 
 const args = process.argv.slice(2);
 const url = args.find((a) => a.startsWith('http'));
@@ -60,20 +61,19 @@ if (!verify) {
 }
 
 const ids = accepted.map((r) => `'${r.id}'`).join(',');
+// Run wrangler's JS entry with node directly: no shell, so the SQL argument is never split.
+const relayDir = new URL('../apps/relay/', import.meta.url);
+const wrangler = fileURLToPath(new URL('node_modules/wrangler/bin/wrangler.js', relayDir));
+const sql = `SELECT COUNT(*) AS n FROM events WHERE id IN (${ids})`;
 const out = execFileSync(
-	'npx',
-	[
-		'wrangler',
-		'd1',
-		'execute',
-		'relay',
-		`--${verify}`,
-		'--json',
-		'--command',
-		`SELECT COUNT(*) AS n FROM events WHERE id IN (${ids})`,
-	],
-	{ cwd: new URL('../apps/relay', import.meta.url), encoding: 'utf8', shell: process.platform === 'win32' },
+	process.execPath,
+	[wrangler, 'd1', 'execute', 'relay', `--${verify}`, '--json', '--command', sql],
+	{
+		cwd: relayDir,
+		encoding: 'utf8',
+		env: { ...process.env, WRANGLER_HIDE_BANNER: 'true' },
+	},
 );
-const recorded = JSON.parse(out)[0].results[0].n;
+const recorded = JSON.parse(out.slice(out.search(/^\[/m)))[0].results[0].n;
 console.log(`Accepted ${accepted.length}, recorded in D1 ${recorded}.`);
 process.exit(recorded === accepted.length && accepted.length === count ? 0 : 1);

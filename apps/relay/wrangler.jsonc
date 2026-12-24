@@ -8,7 +8,7 @@
 		{
 			"binding": "DB",
 			"database_name": "relay",
-			"database_id": "00000000-0000-0000-0000-000000000000",
+			"database_id": "e77ae9d1-e1d7-4eb0-be5d-0ab21470897f",
 			"migrations_dir": "migrations"
 		}
 	]
