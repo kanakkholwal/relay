@@ -1,0 +1,16 @@
+{
+	"name": "relay-monorepo",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"lint": "biome lint .",
+		"format": "biome format --write .",
+		"format:check": "biome format .",
+		"check-comments": "node scripts/check-comments.mjs --all",
+		"test": "pnpm -r --if-present test",
+		"check": "pnpm -r --if-present check"
+	},
+	"devDependencies": {
+		"@biomejs/biome": "^2.3.0"
+	}
+}

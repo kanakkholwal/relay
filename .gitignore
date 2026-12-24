@@ -1,1 +1,14 @@
 .local/
+node_modules/
+.wrangler/
+.cloudflare/
+.svelte-kit/
+build/
+dist/
+.env
+.env.*
+!.env.example
+.dev.vars
+*.timestamp-*
+.DS_Store
+Thumbs.db
