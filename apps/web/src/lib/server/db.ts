@@ -12,6 +12,7 @@ export interface EventRow {
 	delivered: number;
 	retrying: number;
 	needs: number;
+	held: number;
 }
 
 export interface SourceRow {

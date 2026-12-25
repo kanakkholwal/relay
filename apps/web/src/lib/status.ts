@@ -3,6 +3,8 @@ export interface DeliveryCounts {
 	delivered: number;
 	retrying: number;
 	needs: number;
+	/** Waiting on a destination whose circuit is open: not failing on their own, just held. */
+	held: number;
 }
 
 export type StatusKind = 'needs' | 'retrying' | 'delivering' | 'delivered' | 'none';
@@ -24,6 +26,7 @@ export function eventStatus(c: DeliveryCounts): { kind: StatusKind; label: strin
 	const part = (n: number) => (c.total > 1 && n < c.total ? `${n} of ${c.total} apps` : null);
 	if (c.total === 0) return { kind: 'none', label: 'Not sent', detail: 'no destination subscribed' };
 	if (c.needs > 0) return { kind: 'needs', label: 'Needs you', detail: part(c.needs) };
+	if (c.held > 0) return { kind: 'retrying', label: 'Held', detail: part(c.held) ?? 'app not responding' };
 	if (c.retrying > 0) return { kind: 'retrying', label: 'Retrying', detail: part(c.retrying) };
 	if (c.delivered === c.total) return { kind: 'delivered', label: 'Delivered', detail: null };
 	return { kind: 'delivering', label: 'Sending', detail: part(c.total - c.delivered) };
@@ -35,13 +38,16 @@ export function destinationHealth(d: {
 	retrying: number;
 	sending: number;
 	disabled_at: number | null;
-}): {
-	kind: StatusKind;
-	label: string;
-} {
-	if (d.disabled_at !== null) return { kind: 'needs', label: 'Disabled' };
-	if (d.needs > 0) return { kind: 'needs', label: `${d.needs} need${d.needs === 1 ? 's' : ''} you` };
-	if (d.retrying > 0) return { kind: 'retrying', label: `Retrying ${d.retrying}` };
-	if (d.sending > 0) return { kind: 'delivering', label: `Sending ${d.sending}` };
-	return { kind: 'delivered', label: 'Healthy' };
+	circuit: string;
+	failing_since: number | null;
+}): { kind: StatusKind; label: string; since: number | null } {
+	if (d.disabled_at !== null) return { kind: 'needs', label: 'Disabled after HTTP 410', since: d.disabled_at };
+	if (d.circuit === 'open') {
+		const held = d.retrying + d.sending;
+		return { kind: 'retrying', label: `Not responding, holding ${held}`, since: d.failing_since };
+	}
+	if (d.needs > 0) return { kind: 'needs', label: `${d.needs} need${d.needs === 1 ? 's' : ''} you`, since: null };
+	if (d.retrying > 0) return { kind: 'retrying', label: `Retrying ${d.retrying}`, since: d.failing_since };
+	if (d.sending > 0) return { kind: 'delivering', label: `Sending ${d.sending}`, since: null };
+	return { kind: 'delivered', label: 'Healthy', since: null };
 }

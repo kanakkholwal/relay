@@ -40,6 +40,15 @@ const subsFor = (id: string) => data.subscriptions.filter((s) => s.destination_i
 						<span class="inline-flex items-center gap-1.5 {TONE[dest.health.kind]}">
 							<StatusIcon kind={dest.health.kind} />
 							<span class={dest.health.kind === 'needs' ? 'font-medium' : ''}>{dest.health.label}</span>
+							{#if dest.health.since}
+								<span class="text-muted-foreground">since {clock(dest.health.since, data.tz, data.now)}</span>
+							{/if}
+							{#if dest.disabled_at !== null}
+								<form method="POST" action="?/enable" {@attach enhance()}>
+									<input type="hidden" name="id" value={dest.id}>
+									<Button type="submit" size="sm" variant="secondary">Re-enable</Button>
+								</form>
+							{/if}
 						</span>
 					</div>
 					<code class="block truncate font-mono text-xs text-muted-foreground">{dest.url}</code>

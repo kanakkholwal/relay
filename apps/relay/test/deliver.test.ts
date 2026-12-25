@@ -1,56 +1,18 @@
 import { env } from 'cloudflare:test';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { INTERRUPTED, type LaneDeps, runLane } from '../src/deliver';
-import { ingest } from '../src/ingest';
+import { INTERRUPTED, runLane } from '../src/deliver';
 import { sign } from '../src/sign';
+import { receive, receiver, SECRET, seed, T0 } from './helpers';
 
-const TOKEN = 'src_test_stripe_token';
-const SECRET = `whsec_${btoa('0123456789abcdef01234567')}`;
-const T0 = 1_800_000_000_000;
-
-async function seed() {
-	await env.DB.batch([
-		...['attempts', 'deliveries', 'events', 'subscriptions', 'destinations', 'sources'].map((t) =>
-			env.DB.prepare(`DELETE FROM ${t}`),
-		),
-		env.DB.prepare(
-			`INSERT INTO sources (id, name, kind, token, created_at) VALUES ('src_1', 'Stripe', 'stripe', ?, 0)`,
-		).bind(TOKEN),
-		env.DB.prepare(
-			`INSERT INTO destinations (id, name, url, signing_secret, created_at) VALUES ('dst_1', 'Orders', 'https://orders.test/hook', ?, 0)`,
-		).bind(SECRET),
-		env.DB.prepare(`INSERT INTO subscriptions (source_id, destination_id) VALUES ('src_1', 'dst_1')`),
-	]);
-}
-
-async function receive(id: string): Promise<string> {
-	const req = new Request(`https://relay.test/in/${TOKEN}`, {
-		method: 'POST',
-		body: JSON.stringify({ id, type: 'charge.refunded' }),
-		headers: { 'content-type': 'application/json', 'stripe-signature': 't=1,v1=abc' },
-	});
-	return (await (await ingest(req, env.DB, TOKEN, { now: T0 })).json<{ id: string }>()).id;
-}
-
-/** A receiver that answers with `respond` and remembers every request it got. */
-function receiver(respond: () => Response | Promise<Response>, clock = { t: T0 + 1000 }) {
-	const got: Request[] = [];
-	const deps: LaneDeps = {
-		fetch: async (input, init) => {
-			got.push(new Request(input, init));
-			return respond();
-		},
-		now: () => clock.t,
-		random: () => 0.5,
-	};
-	return { got, deps, clock };
+async function seedOne() {
+	await seed([{ id: 'dst_1', url: 'https://orders.test/hook' }]);
 }
 
 const delivery = () => env.DB.prepare(`SELECT * FROM deliveries`).first<Record<string, unknown>>();
 const attempts = async () =>
 	(await env.DB.prepare(`SELECT n, trigger, status, error, finished_at FROM attempts ORDER BY n`).all()).results;
 
-beforeEach(seed);
+beforeEach(seedOne);
 
 describe('delivery lane', () => {
 	it('delivers with the sender headers, a stable webhook-id and a valid signature', async () => {

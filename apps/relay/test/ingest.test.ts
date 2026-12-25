@@ -7,6 +7,7 @@ const TOKEN = 'src_test_stripe_token';
 
 async function seed() {
 	await env.DB.batch([
+		env.DB.prepare('DELETE FROM incidents'),
 		env.DB.prepare('DELETE FROM attempts'),
 		env.DB.prepare('DELETE FROM deliveries'),
 		env.DB.prepare('DELETE FROM events'),

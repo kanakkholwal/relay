@@ -9,6 +9,7 @@ export interface DestinationRow {
 	url: string;
 	signing_secret: string;
 	circuit: string;
+	failing_since: number | null;
 	disabled_at: number | null;
 	sending: number;
 	retrying: number;
@@ -24,7 +25,7 @@ export const load: PageServerLoad = async ({ locals }) => {
 		Promise.all([
 			d1
 				.prepare(
-					`SELECT d.id, d.name, d.url, d.signing_secret, d.circuit, d.disabled_at,
+					`SELECT d.id, d.name, d.url, d.signing_secret, d.circuit, d.failing_since, d.disabled_at,
 					   (SELECT COUNT(*) FROM deliveries x WHERE x.destination_id = d.id AND x.state IN ('pending', 'delivering')) AS sending,
 					   (SELECT COUNT(*) FROM deliveries x WHERE x.destination_id = d.id AND x.state = 'retrying') AS retrying,
 					   (SELECT COUNT(*) FROM deliveries x WHERE x.destination_id = d.id AND x.state = 'needs_attention') AS needs,
@@ -65,6 +66,24 @@ function parseUrl(raw: string): string | null {
 }
 
 export const actions: Actions = {
+	// Events marked needs_attention while it was disabled stay that way until replayed.
+	enable: async ({ request }) => {
+		const id = String((await request.formData()).get('id') ?? '');
+		const d1 = db();
+		try {
+			await d1
+				.prepare(
+					`UPDATE destinations SET disabled_at = NULL, circuit = 'closed', consecutive_failures = 0, failing_since = NULL,
+					   circuit_opened_at = NULL, next_probe_at = NULL WHERE id = ?`,
+				)
+				.bind(id)
+				.run();
+		} catch (err) {
+			console.error('enable destination failed', err);
+			return fail(503, { errors: { form: 'Could not re-enable the destination. Try again.' }, values: null });
+		}
+		return { enabled: id };
+	},
 	create: async ({ request }) => {
 		const form = await request.formData();
 		const name = String(form.get('name') ?? '').trim();

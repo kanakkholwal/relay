@@ -14,9 +14,11 @@ export const load: PageServerLoad = async ({ url, locals }) => {
 				.prepare(
 					`SELECT e.id, e.received_at, e.event_type, e.body_bytes, s.name AS source_name, s.kind AS source_kind,
 					   COUNT(d.id) AS total, COALESCE(SUM(d.state = 'delivered'), 0) AS delivered,
-					   COALESCE(SUM(d.state = 'retrying'), 0) AS retrying, COALESCE(SUM(d.state = 'needs_attention'), 0) AS needs
+					   COALESCE(SUM(d.state = 'retrying'), 0) AS retrying, COALESCE(SUM(d.state = 'needs_attention'), 0) AS needs,
+					   COALESCE(SUM(d.state IN ('pending', 'retrying') AND dst.circuit = 'open'), 0) AS held
 					 FROM events e JOIN sources s ON s.id = e.source_id
 					 LEFT JOIN deliveries d ON d.event_id = e.id
+					 LEFT JOIN destinations dst ON dst.id = d.destination_id
 					 WHERE (?1 IS NULL OR e.id < ?1)
 					 GROUP BY e.id ORDER BY e.id DESC LIMIT ?2`,
 				)
