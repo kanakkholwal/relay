@@ -20,3 +20,19 @@ export function bytes(n: number): string {
 }
 
 export const count = (n: number) => new Intl.NumberFormat('en').format(n);
+
+/**
+ * Clock time in the viewer's zone: "14:02:31" today, "24 Dec 14:02" before that. Decision (product):
+ * replaces v1's "3m ago", which repeated on every row of a burst and hid the order of events.
+ */
+export function clock(ms: number, tz: string, now = Date.now()): string {
+	const day = (t: number) => new Intl.DateTimeFormat('en-CA', { timeZone: tz, dateStyle: 'short' }).format(t);
+	const sameDay = day(ms) === day(now);
+	return new Intl.DateTimeFormat('en-GB', {
+		timeZone: tz,
+		hour: '2-digit',
+		minute: '2-digit',
+		hourCycle: 'h23',
+		...(sameDay ? { second: '2-digit' } : { day: 'numeric', month: 'short' }),
+	}).format(ms);
+}

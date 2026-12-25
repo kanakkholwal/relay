@@ -578,6 +578,12 @@
 			opacity: 0;
 		}
 	}
+	@keyframes alert-in {
+		from {
+			opacity: 0;
+			transform: translateY(-4px);
+		}
+	}
 }
 
 @layer base {
@@ -630,6 +636,10 @@
 		.rolling-digits-out, .rolling-digits-cell-out {
 			animation: text-fade-out var(--duration-exit) var(--ease-ui-out) both;
 		}
+		.checkbox-check path {
+			transition: none;
+			stroke-dashoffset: 0;
+		}
 	}
 	.spinner {
 		animation: spinner 850ms linear infinite;
@@ -653,5 +663,19 @@
 	}
 	.rolling-digits-cell-out {
 		animation: rolling-digits-cell-close var(--duration-overlay) var(--ease-ui-out) both;
+	}
+	.checkbox-check path {
+		stroke-dasharray: 12;
+		stroke-dashoffset: 12;
+		transition: stroke-dashoffset 200ms var(--ease-ui-out) 60ms, d 220ms var(--ease-ui-out);
+	}
+	.checkbox-check[data-on="true"] path {
+		stroke-dashoffset: 0;
+	}
+	.checkbox-check[data-mixed="true"] path {
+		d: path("M3 6 L6 6 L9 6");
+	}
+	.alert-in {
+		animation: alert-in 200ms var(--ease-ui-out);
 	}
 }

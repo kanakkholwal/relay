@@ -1,7 +1,8 @@
 <script lang="ts">
 import { CopyButton } from '#lib/components/ui/copy-button/index.js';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '#lib/components/ui/table/index.js';
-import { ago, bytes, count } from '#lib/format.js';
+import DeliveryStatus from '#lib/components/delivery-status.svelte';
+import { ago, bytes, clock, count } from '#lib/format.js';
 import type { PageProps } from './$types';
 
 let { data }: PageProps = $props();
@@ -53,22 +54,22 @@ const iso = (ms: number) => new Date(ms).toISOString();
 					<TableHead class="w-28">Received</TableHead>
 					<TableHead class="w-24">Source</TableHead>
 					<TableHead>Type</TableHead>
-					<TableHead class="w-24 text-right">Size</TableHead>
-					<TableHead class="w-64">Event id</TableHead>
+					<TableHead class="w-64">Delivery</TableHead>
+					<TableHead class="w-20 text-right">Size</TableHead>
 				</TableRow>
 			</TableHeader>
 			<TableBody>
 				{#each data.events as event (event.id)}
 					<TableRow>
 						<TableCell
-							><time datetime={iso(event.received_at)} title={iso(event.received_at)}
-								>{ago(event.received_at, data.now)}</time
+							><time datetime={iso(event.received_at)} title={ago(event.received_at, data.now)}
+								>{clock(event.received_at, data.tz, data.now)}</time
 							></TableCell
 						>
 						<TableCell>{event.source_name}</TableCell>
 						<TableCell class="font-mono text-[13px]">{event.event_type}</TableCell>
+						<TableCell><DeliveryStatus counts={event} /></TableCell>
 						<TableCell class="text-right text-muted-foreground">{bytes(event.body_bytes)}</TableCell>
-						<TableCell class="font-mono text-xs text-muted-foreground">{event.id}</TableCell>
 					</TableRow>
 				{/each}
 			</TableBody>
@@ -81,10 +82,13 @@ const iso = (ms: number) => new Date(ms).toISOString();
 				<div class="flex items-baseline justify-between gap-3">
 					<span class="truncate font-mono text-[13px]">{event.event_type}</span>
 					<time class="shrink-0 text-muted-foreground" datetime={iso(event.received_at)}
-						>{ago(event.received_at, data.now)}</time
+						>{clock(event.received_at, data.tz, data.now)}</time
 					>
 				</div>
-				<div class="text-muted-foreground text-[13px]">{event.source_name} · {bytes(event.body_bytes)}</div>
+				<div class="flex items-baseline justify-between gap-3 text-[13px]">
+					<span class="text-muted-foreground">{event.source_name}</span>
+					<DeliveryStatus counts={event} />
+				</div>
 			</li>
 		{/each}
 	</ul>

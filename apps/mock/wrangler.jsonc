@@ -1,0 +1,15 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "relay-mock",
+	"main": "src/index.ts",
+	"compatibility_date": "2026-12-01",
+	"observability": { "enabled": true },
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "mock",
+			"database_id": "b0a3311b-c67a-459d-8098-4fa4e128daff",
+			"migrations_dir": "migrations"
+		}
+	]
+}

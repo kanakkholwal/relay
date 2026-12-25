@@ -8,6 +8,10 @@ export interface EventRow {
 	body_bytes: number;
 	source_name: string;
 	source_kind: string;
+	total: number;
+	delivered: number;
+	retrying: number;
+	needs: number;
 }
 
 export interface SourceRow {

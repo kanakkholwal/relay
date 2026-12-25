@@ -25,7 +25,10 @@ for (const root of ROOTS) {
 		const rel = relative('.', file);
 		const firstCode = lines.findIndex((l) => l.trim() !== '' && !/^<script/.test(l.trim()));
 		const first = lines[firstCode]?.trim() ?? '';
-		if ((first.startsWith('//') || first.startsWith('/*')) && !DIRECTIVE.test(first))
+		// A doc comment sitting directly on the first export documents that symbol, not the file.
+		const nextCode = lines.slice(firstCode).find((l) => !/^\s*(\/\/|\/\*|\*)/.test(l)) ?? '';
+		const isDoc = first.startsWith('/**') && /^\s*export /.test(nextCode);
+		if ((first.startsWith('//') || first.startsWith('/*')) && !DIRECTIVE.test(first) && !isDoc)
 			problems.push(`${rel}:${firstCode + 1} file-header comment`);
 
 		let start = -1;

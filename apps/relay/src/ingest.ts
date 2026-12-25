@@ -23,7 +23,12 @@ function unavailable(err: unknown): Response {
  * Accepts one webhook. Returns 2xx only after the event and its fan-out rows are committed in a
  * single D1 batch (a transaction); any storage error returns 503 so the sender retries.
  */
-export async function ingest(req: Request, db: D1Database, token: string, now = Date.now()): Promise<Response> {
+export async function ingest(
+	req: Request,
+	db: D1Database,
+	token: string,
+	{ now = Date.now(), onFanOut }: { now?: number; onFanOut?: (destinationIds: string[]) => void } = {},
+): Promise<Response> {
 	if (req.method !== 'POST') return text(405, 'Send events to this URL with POST.', { allow: 'POST' });
 
 	let source: { id: string; kind: SourceKind } | null;
@@ -67,15 +72,17 @@ export async function ingest(req: Request, db: D1Database, token: string, now = 
 				 FROM events e JOIN subscriptions s ON s.source_id = e.source_id
 				 JOIN destinations d ON d.id = s.destination_id AND d.disabled_at IS NULL
 				 WHERE e.id = ?1
-				   AND (s.event_types IS NULL OR EXISTS (SELECT 1 FROM json_each(s.event_types) WHERE value = e.event_type))`,
+				   AND (s.event_types IS NULL OR EXISTS (SELECT 1 FROM json_each(s.event_types) WHERE value = e.event_type))
+				 RETURNING destination_id`,
 			)
 			.bind(id, now),
 	];
 
 	let inserted: number;
 	try {
-		const [result] = await db.batch(statements);
-		inserted = result.meta.changes;
+		const [event, fanOut] = await db.batch<{ destination_id: string }>(statements);
+		inserted = event.meta.changes;
+		if (fanOut.results.length) onFanOut?.(fanOut.results.map((r) => r.destination_id));
 	} catch (err) {
 		return unavailable(err);
 	}

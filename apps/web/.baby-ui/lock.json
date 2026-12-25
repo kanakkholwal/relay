@@ -1,6 +1,23 @@
 {
 	"version": 1,
 	"items": {
+		"https://baby-ui.pages.dev/svelte/r/alert.json": {
+			"name": "alert",
+			"type": "registry:ui",
+			"framework": "svelte",
+			"installedAt": "2026-12-25T07:46:58.091Z",
+			"itemHash": "0436394fa9624e33f53a428df3f39bbc4f95738ef4d2f34824ba8ec7dbad6453",
+			"files": {
+				"src/lib/cn.ts": "0fca478853f3fc4310e40ebff727a53da7ec677938f4e3e0d5ecaa62e936a199",
+				"src/lib/components/ui/alert/alert-description.svelte": "c653c1d51658eb40ab08e355a1e2c46e2319a5abc51c23e4482676fa2bbeecb6",
+				"src/lib/components/ui/alert/alert-title.svelte": "cd833045f98deccbdd813bda113a79bce43a7569f807ade48b05890129aa064f",
+				"src/lib/components/ui/alert/alert.svelte": "24dc8c66d476fc404b95703a72d33c39cbfda5fa258670df169f8ee685c61ff4",
+				"src/lib/components/ui/alert/index.ts": "73fb4568d5d8652fea8b36813cac3c28eca5ad941ba38adbee0c1501004865f6",
+				"src/lib/components/ui/alert/variants.ts": "6619459d0582bd0822cfe397372b6eeee24c45b2d0dda9036e55eac058804c7d"
+			},
+			"dependencies": ["clsx", "tailwind-merge", "tailwind-variants"],
+			"registryDependencies": ["https://baby-ui.pages.dev/svelte/r/tokens.json"]
+		},
 		"https://baby-ui.pages.dev/svelte/r/badge.json": {
 			"name": "badge",
 			"type": "registry:ui",
@@ -28,6 +45,20 @@
 				"src/lib/components/ui/button/variants.ts": "f4dd1ca6def9f9651ec84e6741c630a9c73ffec15506fbe1aea9c41a96b7fb1b"
 			},
 			"dependencies": ["clsx", "tailwind-merge", "tailwind-variants"],
+			"registryDependencies": ["https://baby-ui.pages.dev/svelte/r/tokens.json"]
+		},
+		"https://baby-ui.pages.dev/svelte/r/checkbox.json": {
+			"name": "checkbox",
+			"type": "registry:ui",
+			"framework": "svelte",
+			"installedAt": "2026-12-25T07:46:58.091Z",
+			"itemHash": "0d84193e609dc92476fb7482712cecb3bd7fda35e8ba9987fe5b9b5fa357bc9c",
+			"files": {
+				"src/lib/components/ui/checkbox/checkbox.svelte": "3810de42cb8dbeee2fdaab253369d358d3ee21e6e97137487c9de56fa38ac21f",
+				"src/lib/components/ui/checkbox/index.ts": "46d8d22cdf668611d16d0ada7557932270289be52092e75c38f9de30aa651fd3",
+				"src/lib/components/ui/checkbox/variants.ts": "ecbdd14355a770ae38c4b243c4f7173949b4be36ece920344ff0ecfb1c8d1f26"
+			},
+			"dependencies": ["bits-ui", "clsx", "tailwind-merge", "tailwind-variants"],
 			"registryDependencies": ["https://baby-ui.pages.dev/svelte/r/tokens.json"]
 		},
 		"https://baby-ui.pages.dev/svelte/r/copy-button.json": {
@@ -65,6 +96,33 @@
 			},
 			"dependencies": ["clsx", "tailwind-merge", "tailwind-variants"],
 			"registryDependencies": ["https://baby-ui.pages.dev/svelte/r/tokens.json"]
+		},
+		"https://baby-ui.pages.dev/svelte/r/field.json": {
+			"name": "field",
+			"type": "registry:ui",
+			"framework": "svelte",
+			"installedAt": "2026-12-25T07:46:58.090Z",
+			"itemHash": "7248fabe42f3c6b65797b88498d8f9f1da726e045104e765547e60321ea392ac",
+			"files": {
+				"src/lib/components/ui/field/field-content.svelte": "592121bf91eda957f34419ee3890db840f0f322aa3ab16ccdf5ba258e409deaf",
+				"src/lib/components/ui/field/field-description.svelte": "96a5b7e08bf6c05250ac1e215987f6fd4a53e525652d6ffaf458ce5c6c7002f4",
+				"src/lib/components/ui/field/field-error.svelte": "4024bff9b02457365aa527147a32fb06156a0f4620b7be7a3c801b23c1e4adfa",
+				"src/lib/components/ui/field/field-group.svelte": "4eb787e279312bbe36821b907485f37f0588c5370d3373431fa9f25590abc1f2",
+				"src/lib/components/ui/field/field-label.svelte": "1c110f486fc9f022f2d1a355890cf5f4f9f8aafc5f42442d8c8656f28f3bec5d",
+				"src/lib/components/ui/field/field-legend.svelte": "489e81372e3febf7e5a9799f1a9f409d71afb59af2baf2d3209dbcdb72f2c526",
+				"src/lib/components/ui/field/field-separator.svelte": "868979a9d2667557cb8dfbff38a549eb8af3d1b02a0ada83ac3520b86d9a0ac1",
+				"src/lib/components/ui/field/field-set.svelte": "3aa0efeba6fad35b687aed7940eb142956d89f92a8206960ad3cffa440aff753",
+				"src/lib/components/ui/field/field-title.svelte": "de9c4075ec1712f01c94935adde7ac2fa6bb2aacba2fe6b0cd14bf1acefff5c2",
+				"src/lib/components/ui/field/field.svelte": "cd72e730fb082d34547b3cfa1ba5b2839afb0cbca75ab716f37ea71e0533e1d2",
+				"src/lib/components/ui/field/index.ts": "c03c56a3b3cfce99b824ad6aa907c6f17b5cfd95077ae52b513dafe1977dcf30",
+				"src/lib/components/ui/field/variants.ts": "ea820bd5d6d0c8ec1d9d745d13e8ac6fba374c4df36cb3c41a60edaed6cdc3f1"
+			},
+			"dependencies": ["clsx", "tailwind-merge", "tailwind-variants"],
+			"registryDependencies": [
+				"https://baby-ui.pages.dev/svelte/r/label.json",
+				"https://baby-ui.pages.dev/svelte/r/separator.json",
+				"https://baby-ui.pages.dev/svelte/r/tokens.json"
+			]
 		},
 		"https://baby-ui.pages.dev/svelte/r/input-group.json": {
 			"name": "input-group",
@@ -104,6 +162,19 @@
 			"dependencies": ["clsx", "tailwind-merge", "tailwind-variants"],
 			"registryDependencies": ["https://baby-ui.pages.dev/svelte/r/tokens.json"]
 		},
+		"https://baby-ui.pages.dev/svelte/r/label.json": {
+			"name": "label",
+			"type": "registry:ui",
+			"framework": "svelte",
+			"installedAt": "2026-12-25T07:46:58.091Z",
+			"itemHash": "e5dd83193689e0ca70011cb865d756b652e8867c685b2823ac06ec45ea03d7ef",
+			"files": {
+				"src/lib/components/ui/label/index.ts": "47c9033728e9f29ec995cc6f3a200295b679f663e8c0eaea05933862ba4cd801",
+				"src/lib/components/ui/label/label.svelte": "4e26855dab5e94574fd4fd90d43bd51629c43ddda6b0d389db8567bd9325d21c"
+			},
+			"dependencies": ["clsx", "tailwind-merge"],
+			"registryDependencies": ["https://baby-ui.pages.dev/svelte/r/tokens.json"]
+		},
 		"https://baby-ui.pages.dev/svelte/r/rolling-digits.json": {
 			"name": "rolling-digits",
 			"type": "registry:ui",
@@ -137,6 +208,20 @@
 				"https://baby-ui.pages.dev/svelte/r/shortcut.json",
 				"https://baby-ui.pages.dev/svelte/r/tokens.json"
 			]
+		},
+		"https://baby-ui.pages.dev/svelte/r/separator.json": {
+			"name": "separator",
+			"type": "registry:ui",
+			"framework": "svelte",
+			"installedAt": "2026-12-25T07:46:58.091Z",
+			"itemHash": "dcde9acb6b635a728ca9053a5d716453d2dec4628cc0095ee5e2e2d43a7decfe",
+			"files": {
+				"src/lib/components/ui/separator/index.ts": "3a14bb767bc8bf29549a3b40898d16ef2b81c163b497cebb36ffbcf39256b755",
+				"src/lib/components/ui/separator/separator.svelte": "ad733c9e859b4e7bd01fcec8713332f5c5a019732601870363c980703ba67ebf",
+				"src/lib/components/ui/separator/variants.ts": "3f834a7c29421de70a64257a35ef9cc0476cb2014022550cbd27eb7e37830e90"
+			},
+			"dependencies": ["bits-ui", "clsx", "tailwind-merge", "tailwind-variants"],
+			"registryDependencies": ["https://baby-ui.pages.dev/svelte/r/tokens.json"]
 		},
 		"https://baby-ui.pages.dev/svelte/r/shortcut.json": {
 			"name": "shortcut",

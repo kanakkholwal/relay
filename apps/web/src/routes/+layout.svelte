@@ -10,7 +10,18 @@ import type { LayoutProps } from './$types';
 
 let { children }: LayoutProps = $props();
 
-const nav = [{ href: '/events', label: 'Events' }];
+const nav = [
+	{ href: '/events', label: 'Events' },
+	{ href: '/destinations', label: 'Destinations' },
+];
+
+// Times render on the server in the viewer's zone once the browser has told it which one that is.
+$effect(() => {
+	const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+	if (!document.cookie.includes(`tz=${tz}`))
+		// biome-ignore lint/suspicious/noDocumentCookie: one non-secret cookie; cookieStore is missing in older Safari.
+		document.cookie = `tz=${tz}; path=/; max-age=31536000; samesite=lax`;
+});
 </script>
 
 <svelte:head>
@@ -23,17 +34,19 @@ const nav = [{ href: '/events', label: 'Events' }];
 <header class="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur-sm">
 	<div class="mx-auto flex h-11 max-w-6xl items-center gap-6 px-4">
 		<a href="/" class="font-semibold tracking-tight">Relay</a>
-		<nav class="flex gap-1" aria-label="Main">
-			{#each nav as item (item.href)}
-				<a
-					href={item.href}
-					aria-current={page.url.pathname.startsWith(item.href) ? 'page' : undefined}
-					class="rounded-sm px-2 py-1 text-muted-foreground transition-colors hover:text-foreground aria-[current=page]:text-foreground aria-[current=page]:bg-muted"
-				>
-					{item.label}
-				</a>
-			{/each}
-		</nav>
+		{#if page.url.pathname !== '/login'}
+			<nav class="flex gap-1" aria-label="Main">
+				{#each nav as item (item.href)}
+					<a
+						href={item.href}
+						aria-current={page.url.pathname.startsWith(item.href) ? 'page' : undefined}
+						class="rounded-sm px-2 py-1 text-muted-foreground transition-colors hover:text-foreground aria-[current=page]:text-foreground aria-[current=page]:bg-muted"
+					>
+						{item.label}
+					</a>
+				{/each}
+			</nav>
+		{/if}
 	</div>
 </header>
 

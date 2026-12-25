@@ -3,6 +3,8 @@
 	"name": "relay",
 	"main": "src/index.ts",
 	"compatibility_date": "2026-12-01",
+	// Lets relay reach other workers.dev Workers on this account (the mock receivers) over the public internet.
+	"compatibility_flags": ["global_fetch_strictly_public"],
 	"observability": { "enabled": true },
 	"d1_databases": [
 		{
@@ -11,5 +13,9 @@
 			"database_id": "e77ae9d1-e1d7-4eb0-be5d-0ab21470897f",
 			"migrations_dir": "migrations"
 		}
-	]
+	],
+	"durable_objects": { "bindings": [{ "name": "DESTINATION", "class_name": "Destination" }] },
+	// Workers Free only allows SQLite-backed Durable Objects.
+	"migrations": [{ "tag": "v1", "new_sqlite_classes": ["Destination"] }],
+	"triggers": { "crons": ["* * * * *"] }
 }

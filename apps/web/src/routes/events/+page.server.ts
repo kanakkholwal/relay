@@ -3,7 +3,7 @@ import type { PageServerLoad } from './$types';
 
 const PAGE = 50;
 
-export const load: PageServerLoad = async ({ url }) => {
+export const load: PageServerLoad = async ({ url, locals }) => {
 	const d1 = db();
 	const before = url.searchParams.get('before');
 	const dayAgo = Date.now() - 86_400_000;
@@ -12,10 +12,13 @@ export const load: PageServerLoad = async ({ url }) => {
 		Promise.all([
 			d1
 				.prepare(
-					`SELECT e.id, e.received_at, e.event_type, e.body_bytes, s.name AS source_name, s.kind AS source_kind
+					`SELECT e.id, e.received_at, e.event_type, e.body_bytes, s.name AS source_name, s.kind AS source_kind,
+					   COUNT(d.id) AS total, COALESCE(SUM(d.state = 'delivered'), 0) AS delivered,
+					   COALESCE(SUM(d.state = 'retrying'), 0) AS retrying, COALESCE(SUM(d.state = 'needs_attention'), 0) AS needs
 					 FROM events e JOIN sources s ON s.id = e.source_id
+					 LEFT JOIN deliveries d ON d.event_id = e.id
 					 WHERE (?1 IS NULL OR e.id < ?1)
-					 ORDER BY e.id DESC LIMIT ?2`,
+					 GROUP BY e.id ORDER BY e.id DESC LIMIT ?2`,
 				)
 				.bind(before, PAGE + 1)
 				.all<EventRow>(),
@@ -33,5 +36,6 @@ export const load: PageServerLoad = async ({ url }) => {
 		sources: sources.results,
 		relayUrl: relayUrl(),
 		now: Date.now(),
+		tz: locals.tz,
 	};
 };
