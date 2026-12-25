@@ -29,10 +29,11 @@
 	--primary-foreground: oklch(0.2 0.04 112);
 	--primary-hover: oklch(0.92 0.16 112);
 	--ring: oklch(0.88 0.17 112);
-	/* Flat fills: Baby UI's default vertical button gradient reads as decoration here. */
-	--button-primary: var(--primary);
-	--button-primary-hover: var(--primary-hover);
-	--button-primary-active: oklch(0.82 0.17 112);
+	/* Flat fills: Baby UI's default vertical button gradient reads as decoration here. These feed
+	   background-image, so a bare colour renders nothing: wrap it in a one-stop gradient. */
+	--button-primary: linear-gradient(var(--primary), var(--primary));
+	--button-primary-hover: linear-gradient(var(--primary-hover), var(--primary-hover));
+	--button-primary-active: linear-gradient(oklch(0.82 0.17 112), oklch(0.82 0.17 112));
 
 	--warning: oklch(0.8 0.13 75);
 	--warning-foreground: oklch(0.2 0.04 75);
@@ -40,7 +41,7 @@
 	--destructive: oklch(0.72 0.16 25);
 	--destructive-foreground: oklch(0.2 0.04 25);
 	--destructive-soft: oklch(0.26 0.05 25);
-	--button-destructive: var(--destructive);
+	--button-destructive: linear-gradient(var(--destructive), var(--destructive));
 	--success: oklch(0.78 0.07 160);
 	--success-foreground: oklch(0.2 0.03 160);
 	--info: oklch(0.75 0.08 240);

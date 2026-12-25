@@ -57,7 +57,7 @@ const subsFor = (id: string) => data.subscriptions.filter((s) => s.destination_i
 							: 'Nothing delivered yet'}
 					</span>
 					<span class="flex items-center gap-1">
-						Signing secret <CopyButton text={dest.signing_secret} label="Copy signing secret" />
+						Signing secret <CopyButton text={dest.signing_secret} label="Copy" />
 					</span>
 				</div>
 			</li>
@@ -100,7 +100,7 @@ const subsFor = (id: string) => data.subscriptions.filter((s) => s.destination_i
 			<Input
 				id="name"
 				name="name"
-				placeholder="Orders app"
+				placeholder="e.g. Orders app"
 				value={values?.name ?? ''}
 				aria-invalid={!!errors.name || undefined}
 			/>
@@ -115,7 +115,7 @@ const subsFor = (id: string) => data.subscriptions.filter((s) => s.destination_i
 				name="url"
 				type="url"
 				inputmode="url"
-				placeholder="https://orders.example.com/webhooks"
+				placeholder="e.g. https://orders.example.com/webhooks"
 				class="font-mono"
 				value={values?.url ?? ''}
 				aria-invalid={!!errors.url || undefined}
@@ -149,7 +149,7 @@ const subsFor = (id: string) => data.subscriptions.filter((s) => s.destination_i
 			<Input
 				id="event_types"
 				name="event_types"
-				placeholder="payment_intent.succeeded, orders/create"
+				placeholder="e.g. payment_intent.succeeded, charge.refunded"
 				class="font-mono"
 				value={values?.event_types ?? ''}
 			/>
