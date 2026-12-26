@@ -24,7 +24,22 @@ const href = (over: Record<string, string | null>) => {
 	return `/events${q.size ? `?${q}` : ''}`;
 };
 const filtered = $derived(!!data.q || !!data.status);
+
+// j/k walk the visible rows (table on desktop, list on phone); Enter follows the focused link.
+function onKey(e: KeyboardEvent) {
+	if (e.metaKey || e.ctrlKey || e.altKey || (e.target as HTMLElement).closest('input, textarea, select')) return;
+	if (e.key !== 'j' && e.key !== 'k') return;
+	const rows = [...document.querySelectorAll<HTMLAnchorElement>('a[data-row]')].filter((a) => a.offsetParent);
+	if (!rows.length) return;
+	e.preventDefault();
+	const at = rows.indexOf(document.activeElement as HTMLAnchorElement);
+	const next = at === -1 ? 0 : Math.min(rows.length - 1, Math.max(0, at + (e.key === 'j' ? 1 : -1)));
+	rows[next].focus();
+	rows[next].scrollIntoView({ block: 'nearest' });
+}
 </script>
+
+<svelte:window onkeydown={onKey} />
 
 <svelte:head><title>Events · Relay</title></svelte:head>
 
@@ -108,7 +123,7 @@ const filtered = $derived(!!data.q || !!data.status);
 			</TableHeader>
 			<TableBody>
 				{#each data.events as event (event.id)}
-					<TableRow class="relative cursor-pointer hover:bg-accent">
+					<TableRow class="relative cursor-pointer hover:bg-accent has-[a:focus-visible]:bg-accent">
 						<TableCell
 							><time datetime={iso(event.received_at)} title={ago(event.received_at, data.now)}
 								>{clock(event.received_at, data.tz, data.now)}</time
@@ -117,6 +132,7 @@ const filtered = $derived(!!data.q || !!data.status);
 						<TableCell>{event.source_name}</TableCell>
 						<TableCell class="font-mono text-[13px]"
 							><a
+								data-row
 								href="/events/{event.id}"
 								class="after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-ring"
 								>{event.event_type}</a
@@ -134,7 +150,7 @@ const filtered = $derived(!!data.q || !!data.status);
 		{#each data.events as event (event.id)}
 			<li class="relative flex min-h-11 flex-col justify-center py-2">
 				<div class="flex items-baseline justify-between gap-3">
-					<a href="/events/{event.id}" class="truncate font-mono text-[13px] after:absolute after:inset-0"
+					<a data-row href="/events/{event.id}" class="truncate font-mono text-[13px] after:absolute after:inset-0"
 						>{event.event_type}</a
 					>
 					<time class="shrink-0 text-muted-foreground" datetime={iso(event.received_at)}

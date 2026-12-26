@@ -22,8 +22,8 @@ Relay:
 
 **The outage story on the home screen, with customer impact.** The brief's own sentence is "doesn't know how many customers are affected". After an outage the home screen says when it started, how many events were held, how many distinct customers, and whether everything was delivered. This is the screen Riya opens when the support email arrives. I chose it over the other two candidates because it is the moment of the brief:
 
-- *Search by payload value*: built anyway, as part of "see what happened".
-- *Backfill a new destination from history*: real, but that's next month's problem, not this morning's.
+- _Search by payload value_: built anyway, as part of "see what happened".
+- _Backfill a new destination from history_: real, but that's next month's problem, not this morning's.
 
 Rejected:
 

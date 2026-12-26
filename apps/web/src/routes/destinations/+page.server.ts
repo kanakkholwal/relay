@@ -10,6 +10,7 @@ export interface DestinationRow {
 	signing_secret: string;
 	circuit: string;
 	failing_since: number | null;
+	retry_window_ms: number;
 	disabled_at: number | null;
 	sending: number;
 	retrying: number;
@@ -25,7 +26,7 @@ export const load: PageServerLoad = async ({ locals }) => {
 		Promise.all([
 			d1
 				.prepare(
-					`SELECT d.id, d.name, d.url, d.signing_secret, d.circuit, d.failing_since, d.disabled_at,
+					`SELECT d.id, d.name, d.url, d.signing_secret, d.circuit, d.failing_since, d.disabled_at, d.retry_window_ms,
 					   (SELECT COUNT(*) FROM deliveries x WHERE x.destination_id = d.id AND x.state IN ('pending', 'delivering')) AS sending,
 					   (SELECT COUNT(*) FROM deliveries x WHERE x.destination_id = d.id AND x.state = 'retrying') AS retrying,
 					   (SELECT COUNT(*) FROM deliveries x WHERE x.destination_id = d.id AND x.state = 'needs_attention') AS needs,

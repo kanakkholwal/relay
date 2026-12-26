@@ -32,15 +32,15 @@ Destination DO (one per app, own alarm)  ◄────────────
 
 ## Data model (D1)
 
-| Table | Holds |
-|---|---|
-| `sources` | Stripe/Shopify/GitHub, each with a secret ingest token |
-| `destinations` | URL, signing secret, timeout, concurrency cap, retry window, circuit state, disabled_at |
-| `subscriptions` | which source goes to which destination, optional event-type filter |
-| `events` | raw body (byte for byte, base64 if not UTF-8), all headers, type, sender's id (unique per source), customer |
-| `deliveries` | one per event × destination: state, attempts, next_attempt_at, lease, claim token, last error |
-| `attempts` | every try: trigger (automatic, health check, replay, bulk replay), status, latency, first 4 KB of the response |
-| `incidents` | one row per time a destination's circuit opened; impact is derived from deliveries at read time |
+| Table           | Holds                                                                                                          |
+| --------------- | -------------------------------------------------------------------------------------------------------------- |
+| `sources`       | Stripe/Shopify/GitHub, each with a secret ingest token                                                         |
+| `destinations`  | URL, signing secret, timeout, concurrency cap, retry window, circuit state, disabled_at                        |
+| `subscriptions` | which source goes to which destination, optional event-type filter                                             |
+| `events`        | raw body (byte for byte, base64 if not UTF-8), all headers, type, sender's id (unique per source), customer    |
+| `deliveries`    | one per event × destination: state, attempts, next_attempt_at, lease, claim token, last error                  |
+| `attempts`      | every try: trigger (automatic, health check, replay, bulk replay), status, latency, first 4 KB of the response |
+| `incidents`     | one row per time a destination's circuit opened; impact is derived from deliveries at read time                |
 
 Delivery state lives only in D1. The Durable Object stores nothing but which destination it serves, so there is one source of truth and cross-app queries (inbox, search, bulk replay) are plain SQL.
 

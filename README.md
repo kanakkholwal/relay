@@ -43,14 +43,14 @@ Then add the two playground destinations on **Destinations** (`https://relay-moc
 
 ## Environment
 
-| Name | Where | What |
-|---|---|---|
-| `DB` | relay, web | D1 `relay`: events, deliveries, attempts |
-| `DB` | mock | D1 `mock`: fake apps' modes and what they received |
-| `DESTINATION` | relay | Durable Object namespace, one per destination |
-| `RELAY` / `MOCK` | web | service bindings to relay `Api` and mock `Control` |
-| `RELAY_URL` / `MOCK_URL` | web | public URLs, for ingest links and matching playground apps |
-| `DEMO_PASSWORD` | web (secret) | the single shared login |
+| Name                     | Where        | What                                                       |
+| ------------------------ | ------------ | ---------------------------------------------------------- |
+| `DB`                     | relay, web   | D1 `relay`: events, deliveries, attempts                   |
+| `DB`                     | mock         | D1 `mock`: fake apps' modes and what they received         |
+| `DESTINATION`            | relay        | Durable Object namespace, one per destination              |
+| `RELAY` / `MOCK`         | web          | service bindings to relay `Api` and mock `Control`         |
+| `RELAY_URL` / `MOCK_URL` | web          | public URLs, for ingest links and matching playground apps |
+| `DEMO_PASSWORD`          | web (secret) | the single shared login                                    |
 
 ## Checks
 

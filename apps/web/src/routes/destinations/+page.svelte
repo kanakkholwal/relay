@@ -6,7 +6,7 @@ import { Button } from '#lib/components/ui/button/index.js';
 import { CopyButton } from '#lib/components/ui/copy-button/index.js';
 import { Field, FieldDescription, FieldError, FieldLabel } from '#lib/components/ui/field/index.js';
 import { Input } from '#lib/components/ui/input/index.js';
-import { clock, count } from '#lib/format.js';
+import { clock, count, duration } from '#lib/format.js';
 import { destinationHealth, TONE } from '#lib/status.js';
 import type { PageProps } from './$types';
 
@@ -60,6 +60,7 @@ const subsFor = (id: string) => data.subscriptions.filter((s) => s.destination_i
 				</div>
 				<div class="flex flex-col gap-1 text-[13px] text-muted-foreground sm:items-end">
 					<span><span class="num text-foreground">{count(dest.delivered_24h)}</span> delivered in 24h</span>
+					<span>Retries for {duration(dest.retry_window_ms)}, then asks you</span>
 					<span>
 						{dest.last_delivered_at
 							? `Last delivery ${clock(dest.last_delivered_at, data.tz, data.now)}`

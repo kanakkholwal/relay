@@ -34,7 +34,7 @@ const replayHref = (destinationId: string, from?: number, to?: number | null) =>
 <h1 class="text-xl font-semibold tracking-tight text-balance">{headline}</h1>
 <p class="mt-1 text-muted-foreground">
 	<span class="num text-foreground">{count(data.stats.events)}</span> events in 24h ·
-	<span class="num text-foreground">{count(data.stats.delivered)}</span> delivered ·
+	<span class="num text-foreground">{count(data.stats.delivered)}</span> delivered to apps ·
 	<span class="num text-foreground">{count(data.stats.in_flight)}</span> on the way ·
 	{plural(data.stats.apps, 'app')} receiving
 </p>

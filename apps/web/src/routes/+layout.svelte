@@ -5,7 +5,7 @@ import '@fontsource/ibm-plex-mono/500.css';
 import './layout.css';
 import './theme.css';
 import { goto, invalidateAll } from '$app/navigation';
-import { page } from '$app/state';
+import { navigating, page } from '$app/state';
 import favicon from '#lib/assets/favicon.svg';
 import StatusIcon from '#lib/components/status-icon.svelte';
 import { clock, count } from '#lib/format.js';
@@ -13,12 +13,13 @@ import type { LayoutProps } from './$types';
 
 let { children, data }: LayoutProps = $props();
 
+// `short` is the phone tab label; Riya calls destinations "apps" anyway.
 const nav = [
-	{ href: '/', label: 'Overview' },
-	{ href: '/events', label: 'Events' },
-	{ href: '/replay', label: 'Replay' },
-	{ href: '/destinations', label: 'Destinations' },
-	{ href: '/playground', label: 'Playground' },
+	{ href: '/', label: 'Overview', short: 'Overview' },
+	{ href: '/events', label: 'Events', short: 'Events' },
+	{ href: '/replay', label: 'Replay', short: 'Replay' },
+	{ href: '/destinations', label: 'Destinations', short: 'Apps' },
+	{ href: '/playground', label: 'Playground', short: 'Playground' },
 ];
 const current = (href: string) => (href === '/' ? page.url.pathname === '/' : page.url.pathname.startsWith(href));
 const band = $derived(data.alerts);
@@ -84,11 +85,16 @@ function onKey(e: KeyboardEvent) {
 
 <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-2 focus:z-50">Skip to content</a>
 
+<!-- Navigations slower than a blink show a thin bar; the background refresh never does. -->
+{#if navigating.to}
+	<div class="nav-progress fixed inset-x-0 top-0 z-50 h-0.5 bg-primary" aria-hidden="true"></div>
+{/if}
+
 <header class="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur-sm">
-	<div class="mx-auto flex h-11 max-w-6xl items-center gap-4 px-4 sm:gap-6">
+	<div class="mx-auto flex h-11 max-w-6xl items-center gap-6 px-4">
 		<a href="/" class="shrink-0 font-semibold tracking-tight">Relay</a>
 		{#if page.url.pathname !== '/login'}
-			<nav class="scrollbar-none -mr-4 flex gap-1 overflow-x-auto pr-4" aria-label="Main">
+			<nav class="hidden gap-1 sm:flex" aria-label="Main">
 				{#each nav as item (item.href)}
 					<a
 						href={item.href}
@@ -135,6 +141,29 @@ function onKey(e: KeyboardEvent) {
 	{/if}
 </header>
 
-<main id="main" class="mx-auto max-w-6xl px-4 py-5 pb-16">
+<main id="main" class="mx-auto max-w-6xl px-4 py-5 pb-24 sm:pb-16">
 	{@render children()}
 </main>
+
+{#if page.url.pathname !== '/login'}
+	<!-- Phone: tabs at the bottom, in thumb reach, all five visible without scrolling. -->
+	<nav
+		class="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-border bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-sm sm:hidden"
+		aria-label="Main"
+	>
+		{#each nav as item (item.href)}
+			<a
+				href={item.href}
+				aria-current={current(item.href) ? 'page' : undefined}
+				class="flex h-12 items-center justify-center text-[12px] text-muted-foreground aria-[current=page]:font-medium aria-[current=page]:text-foreground aria-[current=page]:shadow-[inset_0_2px_0_var(--primary)]"
+			>
+				{item.short}
+			</a>
+		{/each}
+	</nav>
+	<footer class="mx-auto hidden max-w-6xl px-4 pb-6 text-xs text-muted-foreground sm:block">
+		Keys: <kbd class="font-mono">/</kbd> search · <kbd class="font-mono">j</kbd> <kbd class="font-mono">k</kbd> move ·
+		<kbd class="font-mono">Enter</kbd> open · <kbd class="font-mono">g</kbd> then
+		<kbd class="font-mono">o e r d p</kbd> to jump
+	</footer>
+{/if}
