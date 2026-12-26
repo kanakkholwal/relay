@@ -1,5 +1,6 @@
 <script lang="ts">
 import { CopyButton } from '#lib/components/ui/copy-button/index.js';
+import { SearchInput } from '#lib/components/ui/search-input/index.js';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '#lib/components/ui/table/index.js';
 import DeliveryStatus from '#lib/components/delivery-status.svelte';
 import { ago, bytes, clock, count } from '#lib/format.js';
@@ -9,6 +10,20 @@ let { data }: PageProps = $props();
 
 const ingestUrl = (token: string) => `${data.relayUrl}/in/${token}`;
 const iso = (ms: number) => new Date(ms).toISOString();
+const filters = [
+	{ value: null, label: 'All' },
+	{ value: 'needs', label: 'Needs you' },
+	{ value: 'held', label: 'Held' },
+	{ value: 'retrying', label: 'Retrying' },
+	{ value: 'delivered', label: 'Delivered' },
+];
+const href = (over: Record<string, string | null>) => {
+	const q = new URLSearchParams();
+	const all = { q: data.q || null, status: data.status, ...over };
+	for (const [k, v] of Object.entries(all)) if (v) q.set(k, v);
+	return `/events${q.size ? `?${q}` : ''}`;
+};
+const filtered = $derived(!!data.q || !!data.status);
 </script>
 
 <svelte:head><title>Events · Relay</title></svelte:head>
@@ -20,7 +35,40 @@ const iso = (ms: number) => new Date(ms).toISOString();
 	</p>
 </div>
 
-{#if data.events.length === 0 && !data.paged}
+<div class="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+	<form method="GET" action="/events" class="w-full sm:max-w-sm">
+		{#if data.status}
+			<input type="hidden" name="status" value={data.status}>
+		{/if}
+		<SearchInput
+			name="q"
+			label="Search events"
+			placeholder="Order number, email, event type or id"
+			value={data.q}
+			shortcut="/"
+			data-search
+		/>
+	</form>
+	<nav class="scrollbar-none flex gap-1 overflow-x-auto" aria-label="Filter by status">
+		{#each filters as f (f.label)}
+			<a
+				href={href({ status: f.value, before: null })}
+				aria-current={data.status === f.value ? 'true' : undefined}
+				class="shrink-0 rounded-sm px-2 py-1 text-muted-foreground hover:text-foreground aria-[current=true]:bg-muted aria-[current=true]:text-foreground"
+				>{f.label}</a
+			>
+		{/each}
+	</nav>
+</div>
+
+{#if data.events.length === 0 && filtered}
+	<p class="mt-6 text-muted-foreground">
+		No events match{data.q ? ` "${data.q}"` : ''}{data.status
+			? ` with status ${filters.find((f) => f.value === data.status)?.label.toLowerCase()}`
+			: ''}.
+		<a href="/events" class="text-primary hover:underline">Clear filters</a>
+	</p>
+{:else if data.events.length === 0 && !data.paged}
 	<section class="mt-8 max-w-2xl" aria-labelledby="empty-title">
 		<h2 id="empty-title" class="text-base font-semibold">No events yet</h2>
 		{#if data.sources.length > 0}
@@ -60,14 +108,20 @@ const iso = (ms: number) => new Date(ms).toISOString();
 			</TableHeader>
 			<TableBody>
 				{#each data.events as event (event.id)}
-					<TableRow>
+					<TableRow class="relative cursor-pointer hover:bg-accent">
 						<TableCell
 							><time datetime={iso(event.received_at)} title={ago(event.received_at, data.now)}
 								>{clock(event.received_at, data.tz, data.now)}</time
 							></TableCell
 						>
 						<TableCell>{event.source_name}</TableCell>
-						<TableCell class="font-mono text-[13px]">{event.event_type}</TableCell>
+						<TableCell class="font-mono text-[13px]"
+							><a
+								href="/events/{event.id}"
+								class="after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-ring"
+								>{event.event_type}</a
+							></TableCell
+						>
 						<TableCell><DeliveryStatus counts={event} /></TableCell>
 						<TableCell class="text-right text-muted-foreground">{bytes(event.body_bytes)}</TableCell>
 					</TableRow>
@@ -78,9 +132,11 @@ const iso = (ms: number) => new Date(ms).toISOString();
 
 	<ul class="mt-4 divide-y divide-border sm:hidden">
 		{#each data.events as event (event.id)}
-			<li class="flex min-h-11 flex-col justify-center py-2">
+			<li class="relative flex min-h-11 flex-col justify-center py-2">
 				<div class="flex items-baseline justify-between gap-3">
-					<span class="truncate font-mono text-[13px]">{event.event_type}</span>
+					<a href="/events/{event.id}" class="truncate font-mono text-[13px] after:absolute after:inset-0"
+						>{event.event_type}</a
+					>
 					<time class="shrink-0 text-muted-foreground" datetime={iso(event.received_at)}
 						>{clock(event.received_at, data.tz, data.now)}</time
 					>
@@ -99,10 +155,10 @@ const iso = (ms: number) => new Date(ms).toISOString();
 
 	<nav class="mt-4 flex gap-4" aria-label="Pages">
 		{#if data.paged}
-			<a href="/events" class="text-primary hover:underline">Newest</a>
+			<a href={href({})} class="text-primary hover:underline">Newest</a>
 		{/if}
 		{#if data.older}
-			<a href="/events?before={data.older}" class="text-primary hover:underline">Older events</a>
+			<a href={href({ before: data.older })} class="text-primary hover:underline">Older events</a>
 		{/if}
 	</nav>
 {/if}

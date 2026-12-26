@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { destinationHealth, eventStatus } from './status';
+import { deliveryStatus, destinationHealth, eventStatus } from './status';
 
 describe('eventStatus', () => {
 	it('shows the worst state and how much of the fan-out it covers', () => {
@@ -34,5 +34,15 @@ describe('destinationHealth', () => {
 			label: 'Not responding, holding 47',
 			since: 5,
 		});
+	});
+});
+
+describe('deliveryStatus', () => {
+	it('calls waiting on an open circuit held, not retrying', () => {
+		expect(deliveryStatus({ state: 'retrying', circuit: 'open', disabled_at: null }).label).toBe(
+			'Held · app not responding',
+		);
+		expect(deliveryStatus({ state: 'retrying', circuit: 'closed', disabled_at: null }).label).toBe('Retrying');
+		expect(deliveryStatus({ state: 'needs_attention', circuit: 'closed', disabled_at: null }).kind).toBe('needs');
 	});
 });

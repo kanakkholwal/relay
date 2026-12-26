@@ -1,7 +1,10 @@
+import { MOCK_MODES, type MockControl, type MockMode, type ReceivedRow, type ReceiverState } from '@relay/shared';
+import { WorkerEntrypoint } from 'cloudflare:workers';
+
 const RECEIVER_PATH = /^\/r\/([a-z0-9_-]{1,40})\/?$/;
 const BODY_EXCERPT = 2048;
 
-type Mode = 'ok' | 'error' | 'slow' | 'timeout' | 'flaky' | 'down' | 'gone';
+type Mode = MockMode;
 
 interface Answer {
 	status: number;
@@ -28,6 +31,43 @@ function answer(mode: Mode, flakyPercent: number): Answer {
 			return { status: 503, body: { error: 'Service Unavailable' } };
 		case 'gone':
 			return { status: 410, body: { error: 'This endpoint has been removed' } };
+	}
+}
+
+/** Playground controls for the web app over a service binding: modes and what each fake app received. */
+export class Control extends WorkerEntrypoint<Env> implements MockControl {
+	async receivers(): Promise<ReceiverState[]> {
+		const db = this.env.DB;
+		const [list, recent] = await db.batch([
+			db.prepare(
+				`SELECT r.id, r.name, r.mode, r.flaky_percent, COUNT(x.id) AS total, COUNT(DISTINCT x.webhook_id) AS unique_events
+				 FROM receivers r LEFT JOIN received x ON x.receiver_id = r.id GROUP BY r.id ORDER BY r.id DESC`,
+			),
+			db.prepare(
+				`SELECT * FROM (
+				   SELECT x.id, x.receiver_id, x.received_at, x.webhook_id, x.attempt, x.mode, x.status,
+				     (SELECT COUNT(*) FROM received y WHERE y.receiver_id = x.receiver_id AND y.webhook_id = x.webhook_id) AS copies,
+				     ROW_NUMBER() OVER (PARTITION BY x.receiver_id ORDER BY x.id DESC) AS rn
+				   FROM received x) WHERE rn <= 30 ORDER BY id DESC`,
+			),
+		]);
+		const rows = recent.results as (ReceivedRow & { receiver_id: string })[];
+		return (list.results as Omit<ReceiverState, 'recent'>[]).map((r) => ({
+			...r,
+			recent: rows.filter((x) => x.receiver_id === r.id),
+		}));
+	}
+
+	async setMode(id: string, mode: Mode, flakyPercent = 50): Promise<void> {
+		if (!MOCK_MODES.includes(mode)) throw new Error(`Unknown mode ${mode}`);
+		const pct = Math.min(100, Math.max(0, Math.round(flakyPercent)));
+		await this.env.DB.prepare('UPDATE receivers SET mode = ?, flaky_percent = ?, updated_at = ? WHERE id = ?')
+			.bind(mode, pct, Date.now(), id)
+			.run();
+	}
+
+	async clear(): Promise<void> {
+		await this.env.DB.prepare('DELETE FROM received').run();
 	}
 }
 

@@ -239,6 +239,8 @@
 	--color-success-foreground: var(--success-foreground);
 	--color-warning: var(--warning);
 	--color-warning-strong: var(--warning-strong);
+	--color-warning-soft: var(--warning-soft);
+	--color-destructive-soft: var(--destructive-soft);
 	--color-warning-foreground: var(--warning-foreground);
 	--color-info: var(--info);
 	--color-info-foreground: var(--info-foreground);
@@ -677,5 +679,15 @@
 	}
 	.alert-in {
 		animation: alert-in 200ms var(--ease-ui-out);
+	}
+	.scroll-area {
+		scrollbar-width: thin;
+		scrollbar-color: var(--border-strong) transparent;
+	}
+	.scrollbar-none {
+		scrollbar-width: none;
+	}
+	.scrollbar-none::-webkit-scrollbar {
+		display: none;
 	}
 }

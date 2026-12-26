@@ -36,3 +36,15 @@ export function clock(ms: number, tz: string, now = Date.now()): string {
 		...(sameDay ? { second: '2-digit' } : { day: 'numeric', month: 'short' }),
 	}).format(ms);
 }
+
+/** "45 s", "20 min", "2 h 5 min": how long an outage lasted. */
+export function duration(ms: number): string {
+	const s = Math.max(0, Math.round(ms / 1000));
+	if (s < 60) return `${s} s`;
+	const m = Math.round(s / 60);
+	if (m < 60) return `${m} min`;
+	const h = Math.floor(m / 60);
+	return m % 60 ? `${h} h ${m % 60} min` : `${h} h`;
+}
+
+export const plural = (n: number, one: string, many = `${one}s`) => `${count(n)} ${n === 1 ? one : many}`;

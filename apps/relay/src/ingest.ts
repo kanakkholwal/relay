@@ -52,7 +52,7 @@ export async function ingest(
 		encoding = 'base64';
 	}
 
-	const { eventType, dedupeKey } = classify(source.kind, req.headers, encoding === 'utf8' ? body : '');
+	const { eventType, dedupeKey, customer } = classify(source.kind, req.headers, encoding === 'utf8' ? body : '');
 	const headers = [...req.headers].filter(([name]) => !NOT_FROM_SENDER.test(name));
 	const id = ulid(now);
 
@@ -60,11 +60,22 @@ export async function ingest(
 	const statements = [
 		db
 			.prepare(
-				`INSERT INTO events (id, source_id, received_at, event_type, dedupe_key, headers, body, body_encoding, body_bytes)
-				 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+				`INSERT INTO events (id, source_id, received_at, event_type, dedupe_key, customer, headers, body, body_encoding, body_bytes)
+				 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 				 ON CONFLICT (source_id, dedupe_key) DO NOTHING`,
 			)
-			.bind(id, source.id, now, eventType, dedupeKey, JSON.stringify(headers), body, encoding, bytes.byteLength),
+			.bind(
+				id,
+				source.id,
+				now,
+				eventType,
+				dedupeKey,
+				customer,
+				JSON.stringify(headers),
+				body,
+				encoding,
+				bytes.byteLength,
+			),
 		db
 			.prepare(
 				`INSERT INTO deliveries (id, event_id, destination_id, state, next_attempt_at, created_at)

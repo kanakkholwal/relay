@@ -87,7 +87,8 @@ async function claim(
 		db
 			.prepare(
 				`INSERT INTO attempts (id, delivery_id, n, trigger, started_at)
-				 SELECT 'att_' || substr(id, 5) || '_' || attempts, id, attempts, CASE WHEN ? THEN 'probe' ELSE next_trigger END, ?
+				 SELECT 'att_' || substr(id, 5) || '_' || attempts, id, attempts,
+				   CASE WHEN ? AND next_trigger = 'auto' THEN 'probe' ELSE next_trigger END, ?
 				 FROM deliveries WHERE claim = ?`,
 			)
 			.bind(probe ? 1 : 0, now, token),

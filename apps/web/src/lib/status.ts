@@ -51,3 +51,31 @@ export function destinationHealth(d: {
 	if (d.sending > 0) return { kind: 'delivering', label: `Sending ${d.sending}`, since: null };
 	return { kind: 'delivered', label: 'Healthy', since: null };
 }
+
+/** One delivery's state in words. An open circuit reads "Held": the event is not failing on its own. */
+export function deliveryStatus(d: { state: string; circuit: string; disabled_at: number | null }): {
+	kind: StatusKind;
+	label: string;
+} {
+	switch (d.state) {
+		case 'delivered':
+			return { kind: 'delivered', label: 'Delivered' };
+		case 'needs_attention':
+			return { kind: 'needs', label: 'Needs you' };
+		case 'delivering':
+			return { kind: 'delivering', label: 'Sending now' };
+		case 'retrying':
+		case 'pending':
+			if (d.circuit === 'open') return { kind: 'retrying', label: 'Held · app not responding' };
+			return d.state === 'pending' ? { kind: 'delivering', label: 'Queued' } : { kind: 'retrying', label: 'Retrying' };
+		default:
+			return { kind: 'none', label: d.state };
+	}
+}
+
+export const TRIGGER_LABEL: Record<string, string> = {
+	auto: 'Automatic',
+	probe: 'Health check',
+	replay: 'Replay',
+	bulk_replay: 'Bulk replay',
+};
