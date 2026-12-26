@@ -2,53 +2,59 @@
 
 ## Riya's real problem
 
-Her server being down for 20 minutes isn't the problem; it will go down again. The problem is that whatever reaches her server is the only record, and each sender decides on its own what happens on failure: Stripe retries for 3 days, Shopify 8 times over 4 hours (then deletes the subscription), GitHub never. So after an outage she can't answer the support email: which events did I miss, which customers, and are they sorted now?
+Her server going down for 20 minutes isn't really the problem. It will go down again, that's just how it is.
 
-The most important thing she needs is **to accept every event somewhere that isn't her server, and to answer "was this customer affected, and is it fixed?" in under a minute.**
+The problem is that her server is the only place these events ever land. And every sender decides on its own what happens when it fails: Stripe retries for 3 days, Shopify tries 8 times over about 4 hours and then deletes the subscription, GitHub doesn't retry at all. So after an outage she can't answer the support email. Which events did I miss, which customers, and is it sorted now?
 
-## How people solve it today, and what this does differently
+So the most important thing she needs: **every event accepted somewhere that isn't her server, and an answer to "was this customer affected, and is it fixed?" in under a minute.**
 
-- **A queue inside her app** handles slow handlers, not a down server: if the app is down nothing reaches the queue.
-- **Hookdeck / Svix Ingest / Convoy** sit in front, as this does. What they get wrong for a team of three: they alert on the first failed attempt (Hookdeck's default), speak only in events and attempts, keep 3 to 7 days of history on cheap tiers, and Convoy has an open issue where it returns 201 when its store is down, which is silent loss.
+## How people solve it today, and what I do differently
 
-Relay:
+- **A queue inside her own app.** That helps with slow handlers, not with a down server. If the app is down, nothing reaches the queue.
+- **Hookdeck, Svix Ingest, Convoy.** They sit in front, same as Relay. For a team of three they get a few things wrong. Hookdeck alerts on the first failed attempt by default. They all talk in events and attempts, not customers. Cheap tiers keep 3 to 7 days of history. And Convoy has an open issue where it returns 201 while its store is down, which is silent loss.
 
-- **Answers the sender only after the event is committed.** If storage fails, 503 so the sender retries. Nothing is acknowledged and then lost.
-- **Stays quiet until it can't fix things.** A short outage becomes one line ("Orders app down for 4 min, 47 events held, 31 customers, all delivered by 02:31"). The red band only appears when retries ran out or an app answered 410.
-- **Talks in customers and orders.** Search by order number or email from a ticket; outages show how many customers were held.
-- **Isolates apps.** Each app has its own lane and circuit breaker, so the second app next month gets the same events without being able to slow the first.
+What Relay does differently:
+
+- **It answers the sender only after the event is committed.** If storage fails, it returns 503 and the sender retries. Nothing is acknowledged and then lost.
+- **It stays quiet until it can't fix things on its own.** A short outage becomes one line: "Orders app down for 4 min, 47 events held, 31 customers, all delivered by 02:31". The red band only shows up when retries ran out or an app answered 410.
+- **It talks in customers and orders.** You search with the order number or email from the ticket, and an outage shows how many customers were held.
+- **Every app gets its own lane.** Each has its own lane and circuit breaker, so when the second app comes next month it gets the same events and can't slow down the first.
 
 ## What I added that you didn't ask for
 
-**The outage story on the home screen, with customer impact.** The brief's own sentence is "doesn't know how many customers are affected". After an outage the home screen says when it started, how many events were held, how many distinct customers, and whether everything was delivered. This is the screen Riya opens when the support email arrives. I chose it over the other two candidates because it is the moment of the brief:
+**The outage story on the home screen, with customer impact.** The brief literally says she "doesn't know how many customers are affected". So after an outage the home screen says when it started, how many events were held, how many different customers, and whether everything got delivered. That's the screen she opens when the support email comes in.
 
-- _Search by payload value_: built anyway, as part of "see what happened".
-- _Backfill a new destination from history_: real, but that's next month's problem, not this morning's.
+I picked it over two other ideas because it's the actual moment in the brief:
+
+- Search by payload value. I built it anyway, since it's part of "see what happened".
+- Backfill a new destination from history. Real, but that's next month's problem, not this morning's.
 
 Rejected:
 
-- Reconciling against the Stripe/Shopify APIs: needs real keys, and the brief requires made-up data.
-- Alerting on every failure: that trains her to ignore alerts.
-- Transformations and ordering guarantees: not her problem.
-- Email/Slack alerts: in-app only for now, since email on the free plan needs a domain and verified recipients.
+- Reconciling against the Stripe and Shopify APIs. It needs real keys, and the brief asks for made-up data.
+- Alerting on every failure. That just trains her to ignore alerts.
+- Transformations and ordering guarantees. Not her problem.
+- Email and Slack alerts. In-app only for now, since email on the free plan needs a domain and verified recipients.
 
 ## Look and feel
 
-"Night shift": dark, dense, IBM Plex Sans and Mono, because she opens it at a bad moment, often on a phone. Colour only marks trouble: amber means held (not failing, just waiting), red means it needs you, everything delivered stays plain ink. Lime is the single accent, for the primary action.
+I called it "Night shift": dark, dense, IBM Plex Sans and Mono. She opens it at a bad moment, often on her phone, so it should feel calm and get to the point.
 
-Changed from the AI's first version:
+Colour only marks trouble. Amber means held (not failing, just waiting), red means it needs you, and anything delivered stays plain. Lime is the one accent, used for the main action.
 
-- The design tool seeded an indigo palette with a "wellness" font pair. Rejected as the purple default the brief bans.
+What I changed from the AI's first version:
+
+- The design tool seeded an indigo palette with a "wellness" font pair. That's the purple default the brief bans, so I dropped it.
 - All-caps status labels became sentence case.
 - "3m ago" on every row of a burst became clock time, with relative time on hover.
-- The event id column was noise and was replaced with delivery status.
-- The primary button was invisible because the theme fed a bare colour to a gradient slot.
-- The mode switcher wrapped into its hint text and became plain pressed buttons.
+- The event id column was just noise, so it became delivery status.
+- The primary button was invisible because the theme fed a bare colour into a gradient slot.
+- The mode switcher on the playground wrapped into its own hint text, so it became plain pressed buttons.
 
 ## What I'd build next, and how I'd know it worked
 
-1. **Verify each sender's signature at ingest** (today the secret URL token is the only check). Worked if forged requests are rejected and real ones never are.
-2. **Email or Slack when something needs her.** Worked if every red-band item reaches her within a minute, and outages that healed send nothing.
-3. **Per-app storage** (see ARCHITECTURE.md) before traffic grows.
+1. **Verify each sender's signature at ingest.** Today the secret token in the URL is the only check. It worked if forged requests get rejected and real ones never do.
+2. **Email or Slack when something needs her.** It worked if every red-band item reaches her within a minute, and an outage that healed on its own sends nothing.
+3. **Per-app storage** before traffic grows (more in ARCHITECTURE.md).
 
-Overall success: after the next outage, the time from support email to "yes, that customer's order went through at 02:31" is under a minute, and the count of events lost stays at zero in a 100-event burst test.
+How I'd know the whole thing works: after the next outage, the time from support email to "yes, that customer's order went through at 02:31" is under a minute. And a 100-event burst test still loses zero events.

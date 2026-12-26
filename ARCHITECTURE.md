@@ -3,8 +3,10 @@
 Three Cloudflare Workers and one D1 database, all on the free plan.
 
 - **relay**: ingest (`POST /in/:token`), one Durable Object per destination that does the delivering, a cron sweeper, and a private `Api` for replay.
-- **web**: the SvelteKit UI. Reads D1, calls relay over a service binding to replay.
-- **mock**: the playground's two fake apps, reached over real HTTP like any customer app.
+- **web**: the SvelteKit UI. It reads D1 and calls relay over a service binding to replay.
+- **mock**: the playground's two fake apps. Relay reaches them over real HTTP, same as any customer app.
+
+I split it this way because adapter-cloudflare can't host Durable Object classes, and the delivery side shouldn't share a deploy with the UI anyway.
 
 ## An event's path
 
@@ -12,63 +14,70 @@ Three Cloudflare Workers and one D1 database, all on the free plan.
 Stripe / Shopify / GitHub
         │  POST /in/:token
         ▼
-relay ingest ── one D1 transaction: events row + one deliveries row per subscribed app
-        │       commit fails → 503 + Retry-After (sender retries, nothing half-stored)
-        │       commit ok    → 200  (duplicate sender id → 200, nothing new)
+relay ingest ── one D1 batch: events row + one deliveries row per subscribed app
+        │       commit fails -> 503 + Retry-After (sender retries, nothing half stored)
+        │       commit ok    -> 200 (sender's id seen before -> 200, nothing new)
         │
         ├─ waitUntil: kick each app's Durable Object ──────────┐
-        │                                                       │ lost kick?
-        ▼                                                       │ cron sweeper finds
-Destination DO (one per app, own alarm)  ◄──────────────────────┘ overdue rows each minute
+        │                                                       │ kick lost?
+        ▼                                                       │ cron sweeper picks up
+Destination DO (one per app, own alarm)  ◄──────────────────────┘ overdue rows every minute
         │  claim up to 5 due deliveries (lease + claim token + attempt row, one batch)
         │  POST to the app: original headers + body, plus webhook-id / -timestamp / -signature
         ▼
-   2xx ─► delivered                     5th failure in a row ─► circuit open, incident opened
-   429/503 ─► retry after Retry-After   (deliveries wait, one health check at 10 s … 5 min)
-   other ─► retry 10 s … 1 h backoff    health check 2xx ─► drain backlog oldest first, incident closed
-   410 ─► app disabled, its waiting deliveries → needs_attention
-   retry window spent (24 h, playground 10 min) ─► needs_attention ─► Replay
+   2xx     -> delivered
+   429/503 -> retry after Retry-After
+   other   -> retry with backoff, 10 s up to 1 h
+   5 failures in a row -> circuit open, incident opened, one health check at 10 s up to 5 min
+   health check 2xx    -> drain the backlog oldest first, incident closed
+   410     -> app disabled, its waiting deliveries -> needs_attention
+   retry window spent (24 h, 10 min for playground apps) -> needs_attention -> Replay
 ```
 
 ## Data model (D1)
 
 | Table           | Holds                                                                                                          |
 | --------------- | -------------------------------------------------------------------------------------------------------------- |
-| `sources`       | Stripe/Shopify/GitHub, each with a secret ingest token                                                         |
-| `destinations`  | URL, signing secret, timeout, concurrency cap, retry window, circuit state, disabled_at                        |
-| `subscriptions` | which source goes to which destination, optional event-type filter                                             |
+| `sources`       | Stripe, Shopify, GitHub, each with a secret ingest token                                                       |
+| `destinations`  | URL, signing secret, timeout, concurrency cap, retry window, circuit state, `disabled_at`                      |
+| `subscriptions` | which source goes to which destination, optional event type filter                                             |
 | `events`        | raw body (byte for byte, base64 if not UTF-8), all headers, type, sender's id (unique per source), customer    |
-| `deliveries`    | one per event × destination: state, attempts, next_attempt_at, lease, claim token, last error                  |
+| `deliveries`    | one per event and destination: state, attempts, `next_attempt_at`, lease, claim token, last error              |
 | `attempts`      | every try: trigger (automatic, health check, replay, bulk replay), status, latency, first 4 KB of the response |
-| `incidents`     | one row per time a destination's circuit opened; impact is derived from deliveries at read time                |
+| `incidents`     | one row each time a destination's circuit opened. Impact is worked out from deliveries at read time            |
 
-Delivery state lives only in D1. The Durable Object stores nothing but which destination it serves, so there is one source of truth and cross-app queries (inbox, search, bulk replay) are plain SQL.
+Delivery state lives only in D1. The Durable Object stores nothing except which destination it serves. So there is one source of truth, and the cross-app stuff (needs-you list, search, bulk replay) is plain SQL.
 
 ## If the app crashes in the middle of a delivery
 
-- The attempt row is written when the delivery is claimed, so a crash leaves "started, no result" on screen.
-- The lease runs out (timeout + 15 s). The next lane run (Durable Object alarm retry, or the sweeper within a minute) marks that attempt "interrupted" and sends again with the same `webhook-id`.
-- A run whose lease was taken over cannot overwrite the newer result: the finish write is fenced with `WHERE claim = <token>`.
-- A crash during ingest before commit means no 200, so the sender retries. A crash after commit but before the kick is picked up by the sweeper.
+- The attempt row is written when the delivery is claimed. A crash leaves "started, no result" on screen, not a gap.
+- The lease runs out after timeout + 15 s. The next lane run (the Durable Object's alarm retry, or the sweeper within a minute) marks that attempt "interrupted" and sends again with the same `webhook-id`.
+- A run whose lease was taken over can't overwrite the newer result. The finish write is fenced with `WHERE claim = <token>`.
+- A crash during ingest before the commit means no 200, so the sender retries. A crash after the commit but before the kick gets picked up by the sweeper.
 
 ## Can an app receive the same event twice?
 
-Yes. Delivery is at least once: a crash after the app answered but before we recorded it, a timeout on a slow app that did finish, or a replay all resend. Exactly once across a network is not achievable, so the app should:
+Yes. Delivery is at least once. A crash after the app answered but before I recorded it, a timeout on a slow app that did finish, or a replay will all send it again. Exactly once over a network isn't possible, so the app's developer should:
 
-- Store the `webhook-id` of each event it processes and skip ones it has seen (a unique index is enough). It is the same on every retry and replay.
-- Verify `webhook-signature` (Standard Webhooks, HMAC with its destination's secret) rather than the sender's signature. Stripe's SDK rejects signatures older than 5 minutes, so a replayed Stripe event fails Stripe's check but passes ours.
+- Store the `webhook-id` of each event they process and skip ones they've already seen. A unique index is enough. It stays the same on every retry and replay.
+- Verify `webhook-signature` (Standard Webhooks, HMAC with that destination's secret), not the sender's signature. Stripe's SDK rejects signatures older than 5 minutes, so a replayed Stripe event fails Stripe's check but passes Relay's.
 
 ## How one slow app can't delay the others
 
-- Each destination has its own Durable Object: its own alarm, at most 5 requests in flight, 10 s timeout. A slow app only fills its own lane.
-- Ingest never waits on delivery, and replays go through the same lane, so a bulk replay can't flood an app or jump ahead of the other apps.
-- A down app trips its own circuit: one health check at a time instead of retries burning attempts.
+- Each destination has its own Durable Object: its own alarm, at most 5 requests in flight, 10 s timeout. A slow app only fills up its own lane.
+- Ingest never waits on delivery. Replays go through the same lane, so a bulk replay can't flood an app or jump ahead of the others.
+- A down app trips its own circuit. Then it's one health check at a time, instead of retries burning through attempts.
 
-Alternatives rejected: one shared queue (a slow app blocks the consumer for everyone), a queue per destination (needs a deploy per new app, 24 h retention on free), cron-only polling (one invocation's 50-request budget shared across apps), a Workflow per delivery (no shared state, so no circuit breaker or concurrency cap).
+What I rejected:
 
-## What breaks first at 100× traffic
+- One shared queue. A slow app blocks the consumer for everyone.
+- A queue per destination. That needs a deploy for every new app, and the free plan keeps messages for 24 h.
+- Cron-only polling. One invocation's 50-request budget gets shared across all apps.
+- A Workflow per delivery. No shared state, so no circuit breaker or concurrency cap.
 
-1. **D1 write budget.** About 20 rows written per event with two apps; the free plan's 100k rows/day is roughly 5k events. Paid D1 moves that, but then:
-2. **D1 is single-writer.** Every lane claims and finishes against one database, so lanes are isolated in scheduling but share storage. Next step: keep delivery state in each destination's own Durable Object SQLite and write a summary to D1 for the UI, so storage is isolated per app too.
-3. **Search** is a `LIKE` scan over bodies: move to FTS5 and index customer and order ids at ingest.
-4. **Bodies in rows** (1 MB cap): move large payloads to R2, add a retention purge.
+## What breaks first at 100x traffic
+
+1. **D1's write budget.** It's about 20 rows written per event with two apps. The free plan's 100k rows a day is roughly 5k events. Paid D1 moves that limit, but then:
+2. **D1 is single writer.** Every lane claims and finishes against the same database, so lanes are isolated in scheduling but share storage. The next step is keeping delivery state in each destination's own Durable Object SQLite and writing a summary to D1 for the UI. Then storage is isolated per app too.
+3. **Search** is a `LIKE` scan over bodies. I'd move it to FTS5 and index customer and order ids at ingest.
+4. **Bodies live in rows** (1 MB cap). Large payloads should go to R2, with a retention purge.
