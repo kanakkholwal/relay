@@ -116,8 +116,13 @@ function onKey(e: KeyboardEvent) {
 						<StatusIcon kind="retrying" />
 						<span>
 							<span class="font-medium">{o.destination_name} not responding</span>
-							since {clock(o.since, data.tz)} · holding <span class="num">{count(o.held)}</span>
-							<span class="text-muted-foreground">· they go out on their own once it answers</span>
+							since {clock(o.since, data.tz)}
+							{#if o.held}
+								· holding <span class="num">{count(o.held)}</span>
+								<span class="text-muted-foreground">· they go out on their own once it answers</span>
+							{:else}
+								<span class="text-muted-foreground">· still checking it, new events will wait</span>
+							{/if}
 						</span>
 					</p>
 				{/each}

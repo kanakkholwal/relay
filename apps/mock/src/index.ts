@@ -18,7 +18,7 @@ function answer(mode: Mode, flakyPercent: number): Answer {
 		case 'ok':
 			return { status: 200, body: { received: true } };
 		case 'error':
-			return { status: 500, body: { error: 'Something broke in the order handler' } };
+			return { status: 500, body: { error: 'Something broke in the webhook handler' } };
 		case 'slow':
 			return { status: 200, body: { received: true, note: 'took 3s' }, delayMs: 3000 };
 		case 'timeout':

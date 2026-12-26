@@ -11,6 +11,7 @@ export interface IncidentRow {
 	needs: number;
 	waiting: number;
 	customers: number;
+	waiting_customers: number;
 	last_delivered_at: number | null;
 }
 
@@ -31,8 +32,8 @@ export interface Alerts {
 }
 
 /**
- * Decision (product): an incident's impact is every delivery to that app created or tried while it
- * was down, so it counts events held unsent too. Attempts, not first_failed_at: success clears that.
+ * Decision (product): an incident's impact is every delivery to that app still outstanding at some
+ * point while it was down, so it matches the "holding N" band, including events queued just before.
  */
 export function incidents(db: D1Database, since: number, now: number) {
 	return db
@@ -41,12 +42,12 @@ export function incidents(db: D1Database, since: number, now: number) {
 			   COUNT(d.id) AS affected, COALESCE(SUM(d.state = 'delivered'), 0) AS delivered,
 			   COALESCE(SUM(d.state = 'needs_attention'), 0) AS needs,
 			   COALESCE(SUM(d.state IN ('pending', 'retrying', 'delivering')), 0) AS waiting,
-			   COUNT(DISTINCT e.customer) AS customers, MAX(d.delivered_at) AS last_delivered_at
+			   COUNT(DISTINCT e.customer) AS customers, MAX(d.delivered_at) AS last_delivered_at,
+			   COUNT(DISTINCT CASE WHEN d.state IN ('pending', 'retrying', 'delivering') THEN e.customer END) AS waiting_customers
 			 FROM incidents i JOIN destinations dst ON dst.id = i.destination_id
-			 LEFT JOIN deliveries d ON d.destination_id = i.destination_id AND (
-			   d.created_at BETWEEN i.started_at AND COALESCE(i.ended_at, ?1)
-			   OR EXISTS (SELECT 1 FROM attempts a WHERE a.delivery_id = d.id
-			     AND a.started_at BETWEEN i.started_at AND COALESCE(i.ended_at, ?1)))
+			 LEFT JOIN deliveries d ON d.destination_id = i.destination_id
+			   AND d.created_at <= COALESCE(i.ended_at, ?1)
+			   AND COALESCE(d.delivered_at, d.gave_up_at, ?1) >= i.started_at
 			 LEFT JOIN events e ON e.id = d.event_id
 			 WHERE i.ended_at IS NULL OR i.started_at > ?2
 			 GROUP BY i.id ORDER BY i.ended_at IS NULL DESC, i.started_at DESC LIMIT 8`,

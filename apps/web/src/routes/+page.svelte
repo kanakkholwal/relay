@@ -14,10 +14,13 @@ const past = $derived(data.incidents.filter((i) => i.ended_at !== null));
 const healed = (i: { needs: number; waiting: number }) => i.needs === 0 && i.waiting === 0;
 const needsTotal = $derived(data.needs.reduce((n, g) => n + g.count, 0));
 
+// Decision (product): needs-you outranks down. A down app with events held needs nothing from Riya.
 const headline = $derived.by(() => {
-	if (open.length)
-		return `${open.map((i) => i.destination_name).join(' and ')} ${open.length > 1 ? 'are' : 'is'} down. Events are held, not lost.`;
-	if (needsTotal) return `${plural(needsTotal, 'delivery needs', 'deliveries need')} you.`;
+	const down = open.length
+		? `${open.map((i) => i.destination_name).join(' and ')} ${open.length > 1 ? 'are' : 'is'} down.`
+		: '';
+	if (needsTotal) return `${plural(needsTotal, 'delivery needs', 'deliveries need')} you.${down ? ` ${down}` : ''}`;
+	if (down) return `${down} Events are held, not lost.`;
 	return 'Nothing needs you.';
 });
 
@@ -62,9 +65,15 @@ const replayHref = (destinationId: string, from?: number, to?: number | null) =>
 						<span class="font-normal text-muted-foreground">({duration(data.now - inc.started_at)})</span>
 					</p>
 					<p class="mt-1">
-						Holding <span class="num font-medium">{count(inc.waiting)}</span>
-						{inc.waiting === 1 ? 'event' : 'events'}{inc.customers ? ` for ${plural(inc.customers, 'customer')}` : ''}.
-						Each one goes out on its own, oldest first, as soon as the app answers.
+						{#if inc.waiting}
+							Holding <span class="num font-medium">{count(inc.waiting)}</span>
+							{inc.waiting === 1 ? 'event' : 'events'}{inc.waiting_customers
+								? ` for ${plural(inc.waiting_customers, 'customer')}`
+								: ''}. Each one goes out on its own, oldest first, as soon as the app answers.
+						{:else}
+							Nothing held right now: what it missed ran out of retries and is under Needs you. New events will wait
+							here.
+						{/if}
 						{#if inc.next_probe_at && inc.next_probe_at > data.now}
 							Next check at {clock(inc.next_probe_at, data.tz, data.now)}.
 						{/if}

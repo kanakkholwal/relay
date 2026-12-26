@@ -40,8 +40,10 @@ const refresh = (e: Event) => (e.currentTarget as HTMLFormElement).requestSubmit
 {#if form && 'replayed' in form}
 	<Alert variant="success" class="mt-4 max-w-2xl">
 		<AlertDescription>
-			{plural(form.replayed as number, 'delivery', 'deliveries')} queued. Follow them on
-			<a href="/events" class="underline">Events</a>; anything that fails again comes back to Needs you.
+			<p>
+				{plural(form.replayed as number, 'delivery', 'deliveries')} queued. Follow them on
+				<a href="/events" class="underline">Events</a>; anything that fails again comes back to Needs you.
+			</p>
 		</AlertDescription>
 	</Alert>
 {:else if form && 'error' in form}
