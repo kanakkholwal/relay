@@ -51,7 +51,13 @@ const refresh = (e: Event) => (e.currentTarget as HTMLFormElement).requestSubmit
 {/if}
 
 <div class="mt-6 grid gap-8 lg:grid-cols-[minmax(0,22rem)_1fr]">
-	<form method="GET" class="flex flex-col gap-4" onchange={refresh} data-sveltekit-keepfocus data-sveltekit-noscroll>
+	<form
+		method="GET"
+		class="flex flex-col gap-4"
+		onchange={refresh}
+		data-sveltekit-reset="false"
+		data-sveltekit-noscroll
+	>
 		<Field>
 			<FieldLabel for="destination">To app</FieldLabel>
 			<NativeSelect id="destination" name="destination" value={f?.destinationId ?? ''}>

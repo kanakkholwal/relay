@@ -48,13 +48,13 @@ export const load: PageServerLoad = async ({ url, locals }) => {
 	let preview: ReplayPreview | null = null;
 	let previewError: string | null = null;
 	if (filter) {
-		preview = await relay()
-			.previewReplay(filter)
-			.catch((err) => {
-				console.error('replay preview failed', err);
-				previewError = 'Could not count the matching events. Change a filter to try again.';
-				return null;
-			});
+		// Decision (code): try/await, not .catch(): a service-binding RpcPromise treats .catch as a remote method.
+		try {
+			preview = await relay().previewReplay(filter);
+		} catch (err) {
+			console.error('replay preview failed', err);
+			previewError = 'Could not count the matching events. Change a filter to try again.';
+		}
 	}
 	return {
 		filter,

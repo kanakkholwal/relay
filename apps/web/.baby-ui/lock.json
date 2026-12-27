@@ -458,6 +458,22 @@
 				"https://baby-ui.pages.dev/svelte/r/tokens.json"
 			]
 		},
+		"https://baby-ui.pages.dev/svelte/r/theme-toggle.json": {
+			"name": "theme-toggle",
+			"type": "registry:ui",
+			"framework": "svelte",
+			"installedAt": "2026-12-27T13:12:09.599Z",
+			"itemHash": "5fe23b3076ffe1d228976610e8d7f56b089ccb439e081e716e6ce0c306965984",
+			"files": {
+				"src/lib/cn.ts": "0fca478853f3fc4310e40ebff727a53da7ec677938f4e3e0d5ecaa62e936a199",
+				"src/lib/components/ui/theme-toggle/index.ts": "d5f417063f8be030c29009edb37da110d72348eab7128017d1855eda45db9a7c",
+				"src/lib/components/ui/theme-toggle/reveal.ts": "2459c3162dc0b53a189eb98b689f2b921b4c6a8e146a91840d92fd88ec24ee31",
+				"src/lib/components/ui/theme-toggle/theme-toggle.svelte": "3c4ff46b835b1014123b6489891b2b2c08f5017fb53b40403e8611b8d4ab689c",
+				"src/lib/components/ui/theme-toggle/variants.ts": "9c9cc3c26ac4df70e44780bfcf6e670dfa0a070d9a3fea37d2a6650cc28b3e79"
+			},
+			"dependencies": ["clsx", "tailwind-merge", "tailwind-variants"],
+			"registryDependencies": ["https://baby-ui.pages.dev/svelte/r/tokens.json"]
+		},
 		"https://baby-ui.pages.dev/svelte/r/theme.json": {
 			"name": "theme",
 			"type": "registry:theme",

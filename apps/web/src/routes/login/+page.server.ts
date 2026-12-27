@@ -3,7 +3,7 @@ import { passwordMatches, SESSION_COOKIE, sessionValue } from '#lib/server/auth.
 import type { Actions } from './$types';
 
 // Only same-site paths, so the login form cannot be used to bounce someone to another site.
-const safeNext = (next: string | null) => (next?.startsWith('/') && !next.startsWith('//') ? next : '/events');
+const safeNext = (next: string | null) => (next?.startsWith('/') && !next.startsWith('//') ? next : '/');
 
 export const actions: Actions = {
 	default: async ({ request, cookies, url }) => {

@@ -1,65 +1,28 @@
-/* Decision (product): "Night shift", locked in Phase 2. Colour only marks trouble: held is amber,
-   needs-you is red, delivered stays ink. Lime is the one accent: primary action, focus, selection. */
-:root,
-.dark {
-	color-scheme: dark;
-
-	--background: oklch(0.17 0.012 245);
-	--foreground: oklch(0.93 0.008 245);
-	--card: oklch(0.21 0.012 245);
-	--card-foreground: var(--foreground);
-	--popover: oklch(0.23 0.012 245);
-	--popover-foreground: var(--foreground);
-	--segment: oklch(0.25 0.012 245);
-	--field: oklch(0.2 0.012 245);
-	--muted: oklch(0.25 0.012 245);
-	--muted-foreground: oklch(0.7 0.012 245);
-	--secondary: oklch(0.25 0.012 245);
-	--secondary-foreground: var(--foreground);
-	--secondary-hover: oklch(0.28 0.012 245);
-	--secondary-active: oklch(0.3 0.012 245);
-	--accent: oklch(1 0 0 / 0.06);
-	--accent-foreground: var(--foreground);
-	--border: oklch(1 0 0 / 0.08);
-	--border-strong: oklch(1 0 0 / 0.14);
-	--input: oklch(1 0 0 / 0.14);
-	--track: oklch(1 0 0 / 0.14);
-
-	--primary: oklch(0.88 0.17 112);
-	--primary-foreground: oklch(0.2 0.04 112);
-	--primary-hover: oklch(0.92 0.16 112);
-	--ring: oklch(0.88 0.17 112);
-	/* Flat fills: Baby UI's default vertical button gradient reads as decoration here. These feed
-	   background-image, so a bare colour renders nothing: wrap it in a one-stop gradient. */
-	--button-primary: linear-gradient(var(--primary), var(--primary));
-	--button-primary-hover: linear-gradient(var(--primary-hover), var(--primary-hover));
-	--button-primary-active: linear-gradient(oklch(0.82 0.17 112), oklch(0.82 0.17 112));
-
-	--warning: oklch(0.8 0.13 75);
-	--warning-foreground: oklch(0.2 0.04 75);
-	--warning-soft: oklch(0.26 0.04 75);
-	--destructive: oklch(0.72 0.16 25);
-	--destructive-foreground: oklch(0.2 0.04 25);
-	--destructive-soft: oklch(0.26 0.05 25);
-	--button-destructive: linear-gradient(var(--destructive), var(--destructive));
-	--success: oklch(0.78 0.07 160);
-	--success-foreground: oklch(0.2 0.03 160);
-	--info: oklch(0.75 0.08 240);
-	--info-foreground: oklch(0.2 0.03 240);
-
-	--radius: 0.375rem;
+/* Decision (product): Baby UI's stock light and dark palettes (layout.css), user's call over the
+   earlier custom "Night shift" palette. This file only keeps the type, the compact size and the
+   accessibility fixes the stock tokens do not cover. */
+:root {
+	color-scheme: light;
 	--font-heading: "IBM Plex Sans Variable", ui-sans-serif, system-ui, sans-serif;
 	--font-body: "IBM Plex Sans Variable", ui-sans-serif, system-ui, sans-serif;
 	--font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
 
-	/* Decision (product): a 1px field edge at about 3:1 on the canvas (WCAG 1.4.11). Baby UI's 0.5px
-	   hairline measured 1.47:1, so fields vanished on the dark page. Cards and buttons stay borderless. */
-	--field-edge: oklch(1 0 0 / 0.36);
-	--field-edge-hover: oklch(1 0 0 / 0.48);
+	/* Tinted panels for "held" and "needs you" rows; mixed from the status colour so both themes work. */
+	--warning-soft: color-mix(in oklab, var(--warning) 14%, var(--background));
+	--destructive-soft: color-mix(in oklab, var(--destructive) 12%, var(--background));
+
+	/* Decision (product): a 1px field edge at about 3:1 on the page (WCAG 1.4.11). The stock 0.5px
+	   hairline measured 1.47:1. Cards and buttons stay borderless. */
+	--field-edge: oklch(0 0 0 / 0.42);
+	--field-edge-hover: oklch(0 0 0 / 0.56);
 	--field-shadow: 0 0 0 1px var(--field-edge);
 	--field-shadow-hover: 0 0 0 1px var(--field-edge-hover);
-	--surface-shadow: 0 1px 0 0 oklch(1 0 0 / 0.04) inset;
-	--overlay-shadow: 0 12px 28px -10px rgb(0 0 0 / 0.5), 0 0 0 1px oklch(1 0 0 / 0.08);
+}
+
+.dark {
+	color-scheme: dark;
+	--field-edge: oklch(1 0 0 / 0.36);
+	--field-edge-hover: oklch(1 0 0 / 0.48);
 }
 
 html {

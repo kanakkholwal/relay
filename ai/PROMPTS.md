@@ -41,7 +41,7 @@ It pushed back on the main point. My plan hardened the server (load balancer, re
 
 ## A decision I made against the AI's suggestion
 
-It suggested a light "Morning paper" look. I went with "Night shift" instead: dark and dense. Riya opens this when something broke, usually late and on her phone, so I wanted it calm and to the point, with colour only where there's trouble.
+It suggested a light "Morning paper" look. I went with "Night shift" instead: dark and dense. Riya opens this when something broke, usually late and on her phone, so I wanted it calm and to the point, with colour only where there's trouble. Later I swapped the custom palette for Baby UI's standard light and dark tokens, but kept the density and the "colour only for trouble" rule.
 
 Same with auth: it said no login, I wanted a shared demo password, since the playground can reset data and send 100 events.
 

@@ -8,6 +8,7 @@ import { goto, invalidateAll } from '$app/navigation';
 import { navigating, page } from '$app/state';
 import favicon from '#lib/assets/favicon.svg';
 import StatusIcon from '#lib/components/status-icon.svelte';
+import { ThemeToggle } from '#lib/components/ui/theme-toggle/index.js';
 import { clock, count } from '#lib/format.js';
 import type { LayoutProps } from './$types';
 
@@ -23,6 +24,18 @@ const nav = [
 ];
 const current = (href: string) => (href === '/' ? page.url.pathname === '/' : page.url.pathname.startsWith(href));
 const band = $derived(data.alerts);
+
+// The server only knows a saved choice; with none, app.html already applied the system theme.
+let theme = $state<'light' | 'dark'>('light');
+$effect(() => {
+	theme = document.documentElement.classList.contains('dark') ? 'dark' : 'light';
+});
+function setTheme(next: 'light' | 'dark') {
+	theme = next;
+	document.documentElement.classList.toggle('dark', next === 'dark');
+	// biome-ignore lint/suspicious/noDocumentCookie: one non-secret cookie; cookieStore is missing in older Safari.
+	document.cookie = `theme=${next}; path=/; max-age=31536000; samesite=lax`;
+}
 // Only the Events list has search and j/k; other pages advertise just the jumps.
 const lists = $derived(page.url.pathname === '/events');
 
@@ -112,6 +125,9 @@ function onKey(e: KeyboardEvent) {
 				{/each}
 			</nav>
 		{/if}
+		<div class="ml-auto">
+			<ThemeToggle {theme} onThemeChange={setTheme} variant="circle" start="top-right" />
+		</div>
 	</div>
 
 	{#if band && (band.open.length || band.disabled.length || band.needs)}

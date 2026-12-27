@@ -38,9 +38,11 @@ Rejected:
 
 ## Look and feel
 
-I called it "Night shift": dark, dense, IBM Plex Sans and Mono. She opens it at a bad moment, often on her phone, so it should feel calm and get to the point.
+Dense and calm, IBM Plex Sans and Mono. She opens it at a bad moment, often on her phone, so it should get to the point.
 
-Colour only marks trouble. Amber means held (not failing, just waiting), red means it needs you, and anything delivered stays plain. Lime is the one accent, used for the main action.
+I started with my own dark palette ("Night shift", lime accent). Later I moved to Baby UI's standard light and dark tokens so the colours match the component library, and added a light/dark switch that follows the system by default. The compact sizing stayed.
+
+Colour only marks trouble. Amber means held (not failing, just waiting), red means it needs you, and anything delivered stays plain.
 
 What I changed from the AI's first version:
 

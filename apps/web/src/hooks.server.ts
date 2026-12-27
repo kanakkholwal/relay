@@ -20,6 +20,8 @@ function validZone(tz: string | undefined): string {
  */
 export const handle: Handle = async ({ event, resolve }) => {
 	event.locals.tz = validZone(event.cookies.get('tz'));
+	const saved = event.cookies.get('theme');
+	event.locals.theme = saved === 'light' || saved === 'dark' ? saved : null;
 	if (!PUBLIC.has(event.url.pathname)) {
 		const expected = await sessionValue();
 		if (!expected || event.cookies.get(SESSION_COOKIE) !== expected) {
@@ -27,5 +29,6 @@ export const handle: Handle = async ({ event, resolve }) => {
 			redirect(303, `/login${next === '/' ? '' : `?next=${encodeURIComponent(next)}`}`);
 		}
 	}
-	return resolve(event);
+	const theme = event.locals.theme === 'dark' ? 'dark' : '';
+	return resolve(event, { transformPageChunk: ({ html }) => html.replace('%relay.theme%', theme) });
 };
