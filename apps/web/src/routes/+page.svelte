@@ -170,9 +170,11 @@ const replayHref = (destinationId: string, from?: number, to?: number | null) =>
 						<p
 							class="mt-0.5 flex items-center gap-1.5 text-[13px] {healed(inc)
 								? 'text-muted-foreground'
-								: 'text-destructive-strong'}"
+								: inc.needs
+									? 'text-destructive-strong'
+									: 'text-warning-strong'}"
 						>
-							<StatusIcon kind={healed(inc) ? 'delivered' : 'needs'} />
+							<StatusIcon kind={healed(inc) ? 'delivered' : inc.needs ? 'needs' : 'retrying'} />
 							{#if healed(inc)}
 								{inc.replayed ? `${plural(inc.replayed, 'event')} needed a replay, all` : 'All'}
 								delivered{inc.last_delivered_at
