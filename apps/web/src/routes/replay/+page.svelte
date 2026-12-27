@@ -72,7 +72,7 @@ const refresh = (e: Event) => (e.currentTarget as HTMLFormElement).requestSubmit
 				['retrying', 'Still retrying'],
 				['delivered', 'Already delivered'],
 			] as [value, label] (value)}
-				<label class="flex min-h-8 items-center gap-2">
+				<label class="flex min-h-8 items-center gap-2 pointer-coarse:min-h-[44px]">
 					<input
 						type="checkbox"
 						{value}
@@ -170,7 +170,7 @@ const refresh = (e: Event) => (e.currentTarget as HTMLFormElement).requestSubmit
 				{#if p.disabled}
 					<p class="mt-2 max-w-prose text-[13px] text-destructive-strong">
 						{dest?.name} is disabled after answering 410 Gone.
-						<a href="/destinations" class="underline">Re-enable it</a> before replaying.
+						<a href="/connections" class="underline">Re-enable it</a> before replaying.
 					</p>
 				{:else}
 					<form

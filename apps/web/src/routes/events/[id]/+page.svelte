@@ -32,7 +32,11 @@ const responseHeaders = (raw: string | null) => (raw ? (JSON.parse(raw) as [stri
 
 <svelte:head><title>{e.event_type} · Relay</title></svelte:head>
 
-<a href="/events" class="text-muted-foreground hover:text-foreground">← Events</a>
+<a
+	href="/events"
+	class="inline-flex min-h-6 items-center text-muted-foreground hover:text-foreground pointer-coarse:min-h-[44px]"
+	>← Events</a
+>
 
 <h1 class="mt-2 break-all font-mono text-lg font-medium">{e.event_type}</h1>
 <dl class="mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-[13px] sm:grid-cols-[auto_1fr_auto_1fr]">
@@ -65,7 +69,7 @@ const responseHeaders = (raw: string | null) => (raw ? (JSON.parse(raw) as [stri
 		<p class="mt-1 text-muted-foreground">
 			Nowhere: no destination was subscribed to {e.source_name}
 			{e.event_type} events when it arrived. Add one on
-			<a href="/destinations" class="text-primary hover:underline">Destinations</a>.
+			<a href="/connections" class="text-primary hover:underline">Connections</a>.
 		</p>
 	{/if}
 	<div class="mt-3 flex flex-col gap-3">
@@ -118,7 +122,7 @@ const responseHeaders = (raw: string | null) => (raw ? (JSON.parse(raw) as [stri
 							</Button>
 						</form>
 					{:else if d.disabled_at !== null}
-						<Button href="/destinations" size="sm" variant="secondary" class="shrink-0">Re-enable app to replay</Button>
+						<Button href="/connections" size="sm" variant="secondary" class="shrink-0">Re-enable app to replay</Button>
 					{/if}
 				</header>
 
@@ -128,11 +132,13 @@ const responseHeaders = (raw: string | null) => (raw ? (JSON.parse(raw) as [stri
 							<li class="py-1.5">
 								<details class="group">
 									<summary
-										class="flex cursor-pointer list-none flex-wrap items-baseline gap-x-3 gap-y-0.5 rounded-sm text-[13px] [&::-webkit-details-marker]:hidden"
+										class="flex cursor-pointer list-none flex-wrap items-baseline gap-x-3 gap-y-0.5 rounded-sm text-[13px] pointer-coarse:min-h-[44px] pointer-coarse:items-center [&::-webkit-details-marker]:hidden"
 									>
 										<span class="num w-6 text-muted-foreground">#{a.n}</span>
-										<time class="num w-20 text-muted-foreground">{clock(a.started_at, data.tz, data.now)}</time>
-										<span class="w-24 text-muted-foreground">{TRIGGER_LABEL[a.trigger] ?? a.trigger}</span>
+										<time class="num shrink-0 whitespace-nowrap text-muted-foreground"
+											>{clock(a.started_at, data.tz, data.now)}</time
+										>
+										<span class="whitespace-nowrap text-muted-foreground">{TRIGGER_LABEL[a.trigger] ?? a.trigger}</span>
 										{#if a.status !== null}
 											<span class="num font-mono {ok(a.status) ? '' : 'text-destructive-strong'}">HTTP {a.status}</span>
 										{:else if a.finished_at === null && !a.error}

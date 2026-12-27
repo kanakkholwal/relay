@@ -12,7 +12,9 @@ export const load: PageServerLoad = async ({ locals }) => {
 				.prepare(`SELECT id, name, kind, token FROM sources WHERE kind != 'generic' ORDER BY created_at`)
 				.all<{ id: string; name: string; kind: 'stripe' | 'shopify' | 'github'; token: string }>(),
 			d1
-				.prepare('SELECT id, name, url, circuit, disabled_at FROM destinations ORDER BY created_at')
+				.prepare(
+					'SELECT id, name, url, circuit, disabled_at FROM destinations WHERE removed_at IS NULL ORDER BY created_at',
+				)
 				.all<{ id: string; name: string; url: string; circuit: string; disabled_at: number | null }>(),
 		]),
 	);

@@ -5,6 +5,7 @@ export interface EventRow {
 	id: string;
 	received_at: number;
 	event_type: string;
+	customer: string | null;
 	body_bytes: number;
 	source_name: string;
 	source_kind: string;

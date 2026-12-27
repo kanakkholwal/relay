@@ -12,6 +12,7 @@ export interface IncidentRow {
 	waiting: number;
 	customers: number;
 	waiting_customers: number;
+	replayed: number;
 	last_delivered_at: number | null;
 }
 
@@ -43,7 +44,9 @@ export function incidents(db: D1Database, since: number, now: number) {
 			   COALESCE(SUM(d.state = 'needs_attention'), 0) AS needs,
 			   COALESCE(SUM(d.state IN ('pending', 'retrying', 'delivering')), 0) AS waiting,
 			   COUNT(DISTINCT e.customer) AS customers, MAX(d.delivered_at) AS last_delivered_at,
-			   COUNT(DISTINCT CASE WHEN d.state IN ('pending', 'retrying', 'delivering') THEN e.customer END) AS waiting_customers
+			   COUNT(DISTINCT CASE WHEN d.state IN ('pending', 'retrying', 'delivering') THEN e.customer END) AS waiting_customers,
+			   COUNT(DISTINCT CASE WHEN EXISTS (SELECT 1 FROM attempts a WHERE a.delivery_id = d.id
+			     AND a.trigger IN ('replay', 'bulk_replay') AND a.started_at >= i.started_at) THEN d.id END) AS replayed
 			 FROM incidents i JOIN destinations dst ON dst.id = i.destination_id
 			 LEFT JOIN deliveries d ON d.destination_id = i.destination_id
 			   AND d.created_at <= COALESCE(i.ended_at, ?1)
@@ -75,9 +78,11 @@ export async function alerts(db: D1Database): Promise<Alerts> {
 		db.prepare(
 			`SELECT dst.name AS destination_name, COALESCE(dst.failing_since, dst.circuit_opened_at) AS since,
 			   (SELECT COUNT(*) FROM deliveries x WHERE x.destination_id = dst.id AND x.state IN ('pending', 'retrying')) AS held
-			 FROM destinations dst WHERE dst.circuit = 'open' AND dst.disabled_at IS NULL ORDER BY since`,
+			 FROM destinations dst WHERE dst.circuit = 'open' AND dst.disabled_at IS NULL AND dst.removed_at IS NULL ORDER BY since`,
 		),
-		db.prepare('SELECT name FROM destinations WHERE disabled_at IS NOT NULL ORDER BY disabled_at'),
+		db.prepare(
+			'SELECT name FROM destinations WHERE disabled_at IS NOT NULL AND removed_at IS NULL ORDER BY disabled_at',
+		),
 		db.prepare(`SELECT COUNT(*) AS n FROM deliveries WHERE state = 'needs_attention'`),
 	]);
 	return {

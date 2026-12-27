@@ -35,7 +35,7 @@ export const load: PageServerLoad = async ({ url, locals }) => {
 				.prepare(
 					`SELECT d.id, d.name, d.disabled_at, d.max_concurrency,
 					   (SELECT COUNT(*) FROM deliveries x WHERE x.destination_id = d.id AND x.state = 'needs_attention') AS needs
-					 FROM destinations d ORDER BY needs DESC, d.created_at`,
+					 FROM destinations d WHERE d.removed_at IS NULL ORDER BY needs DESC, d.created_at`,
 				)
 				.all<{ id: string; name: string; disabled_at: number | null; max_concurrency: number; needs: number }>(),
 			d1.prepare('SELECT id, name FROM sources ORDER BY created_at').all<{ id: string; name: string }>(),

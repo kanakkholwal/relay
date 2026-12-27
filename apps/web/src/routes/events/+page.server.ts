@@ -25,7 +25,7 @@ export const load: PageServerLoad = async ({ url, locals }) => {
 		Promise.all([
 			d1
 				.prepare(
-					`SELECT e.id, e.received_at, e.event_type, e.body_bytes, s.name AS source_name, s.kind AS source_kind,
+					`SELECT e.id, e.received_at, e.event_type, e.customer, e.body_bytes, s.name AS source_name, s.kind AS source_kind,
 					   COUNT(d.id) AS total, COALESCE(SUM(d.state = 'delivered'), 0) AS delivered,
 					   COALESCE(SUM(d.state = 'retrying'), 0) AS retrying, COALESCE(SUM(d.state = 'needs_attention'), 0) AS needs,
 					   COALESCE(SUM(d.state IN ('pending', 'retrying') AND dst.circuit = 'open'), 0) AS held

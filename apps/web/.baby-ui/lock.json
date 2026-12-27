@@ -105,9 +105,10 @@
 			"name": "dialog",
 			"type": "registry:ui",
 			"framework": "svelte",
-			"installedAt": "2026-12-26T12:54:16.618Z",
+			"installedAt": "2026-12-26T18:57:04.795Z",
 			"itemHash": "c8842b46e1a252b4865ad2b7a1df3100b69724cee66755223cf03b963fb874a0",
 			"files": {
+				"src/lib/cn.ts": "0fca478853f3fc4310e40ebff727a53da7ec677938f4e3e0d5ecaa62e936a199",
 				"src/lib/components/ui/dialog/context.ts": "650c557f3270a9ca2c3f65ef484e9852066316daef5b0156b04de3c9b003e1ce",
 				"src/lib/components/ui/dialog/dialog-close.svelte": "ee898150c338a84397c01e9827c10591101d569cdef3db0c597a95452c4fbdde",
 				"src/lib/components/ui/dialog/dialog-content.svelte": "28e361078638dd53542d587f0020c3027d90fa6f0a76a04a7f03069b56fa802e",
@@ -121,6 +122,28 @@
 				"src/lib/components/ui/dialog/variants.ts": "3cdadfc7807a98e2fbdecbaead6e6fe2e47d4549059a7547dae846ed8b7e60df"
 			},
 			"dependencies": ["bits-ui", "clsx", "tailwind-merge", "tailwind-variants"],
+			"registryDependencies": ["https://baby-ui.pages.dev/svelte/r/tokens.json"]
+		},
+		"https://baby-ui.pages.dev/svelte/r/drawer.json": {
+			"name": "drawer",
+			"type": "registry:ui",
+			"framework": "svelte",
+			"installedAt": "2026-12-26T18:57:04.794Z",
+			"itemHash": "76105d197138fc8c12b686fd02b478032f6377b5f3015f1a795f1ea0ff89808f",
+			"files": {
+				"src/lib/components/ui/drawer/context.ts": "c0362e22d3a4c386e180209f826e2b2df11ee82a384c389887124fc3b3fa0b1a",
+				"src/lib/components/ui/drawer/drawer-close.svelte": "49ad381ced03ed16d5ffcbedf1bc09f50aa5659b0dc757c8172b376b30f8fbd8",
+				"src/lib/components/ui/drawer/drawer-content.svelte": "041a17fcedb5f1203e67d24089d91c6853eecc5d802939c8937b34fb4c9faa43",
+				"src/lib/components/ui/drawer/drawer-description.svelte": "1d0e616082a22cef5c0749fce729909d7bf8da2b5bc5db5bb3002a242f8eef4e",
+				"src/lib/components/ui/drawer/drawer-footer.svelte": "cae06f97a416206e20bcf60866a0fbfa4f5def96ea7bf25a73d0f1b4bfcaf8ec",
+				"src/lib/components/ui/drawer/drawer-header.svelte": "5714568eea87af47f0f49a1d370c07174887f52c16d09ff17ee4685356c8d319",
+				"src/lib/components/ui/drawer/drawer-title.svelte": "2275fe712c16aa61a3948512c531ca148b4b378cb9fd7485462ef0affdbdaf1c",
+				"src/lib/components/ui/drawer/drawer-trigger.svelte": "f0d08f03e36577e733696c91557f768da5066497e3085c24c09d1c76e4865636",
+				"src/lib/components/ui/drawer/drawer.svelte": "515c2b44496f441a72d79128a6b6e90d319cd5da2c90cdfa347a4a82100e36b1",
+				"src/lib/components/ui/drawer/index.ts": "bd9cbe625bbad4e1c44c3e70a8fa42b41383fdfd9a45acf7ebbafb55400cf1ff",
+				"src/lib/components/ui/drawer/variants.ts": "5e7fd4b47347ad9eb47f754e0c764baa563ffaa6ef76d34e0612626b310450cc"
+			},
+			"dependencies": ["bits-ui", "clsx", "tailwind-merge", "tailwind-variants", "vaul-svelte@^1.0.0-next.7"],
 			"registryDependencies": ["https://baby-ui.pages.dev/svelte/r/tokens.json"]
 		},
 		"https://baby-ui.pages.dev/svelte/r/empty.json": {
@@ -239,6 +262,32 @@
 			},
 			"dependencies": ["clsx", "tailwind-merge", "tailwind-variants"],
 			"registryDependencies": ["https://baby-ui.pages.dev/svelte/r/tokens.json"]
+		},
+		"https://baby-ui.pages.dev/svelte/r/responsive-dialog.json": {
+			"name": "responsive-dialog",
+			"type": "registry:ui",
+			"framework": "svelte",
+			"installedAt": "2026-12-26T18:57:04.795Z",
+			"itemHash": "89e8e85feb1af0b057a431b4203dd295568a0a870bf506378de6afa3b04d61b3",
+			"files": {
+				"src/lib/components/ui/responsive-dialog/context.ts": "bb95dfa7bb34b3a5b75a2592d18e3a9f42b613760f890a20f04af17c909ca2e6",
+				"src/lib/components/ui/responsive-dialog/index.ts": "a38e35278453e69a7830234ed2459117542a26c4b33d9019689172cb3cf3afb7",
+				"src/lib/components/ui/responsive-dialog/responsive-dialog-close.svelte": "0fb2b8424a209b1e867c6eaaf7c76c11a9b22160e4aff8d027f0442f0e43c680",
+				"src/lib/components/ui/responsive-dialog/responsive-dialog-content.svelte": "ef881b14dbfd3e6173c293b498bb8bbd58f6eb58da1c6c6c6fe29ee5fce782d3",
+				"src/lib/components/ui/responsive-dialog/responsive-dialog-description.svelte": "c0246cd4c2ce5b8a03e0068644287b75ab0d9ed16ebcce45b409f42ffb806456",
+				"src/lib/components/ui/responsive-dialog/responsive-dialog-footer.svelte": "0df9e540f5d127cfcc489733363b83b71495d07610209b9f0e26393afecac54c",
+				"src/lib/components/ui/responsive-dialog/responsive-dialog-header.svelte": "59a8a150870078f750bde371432ccde58d3bbeb2bfabb8c67d5c2274ac2e0ddb",
+				"src/lib/components/ui/responsive-dialog/responsive-dialog-title.svelte": "0c98085493d51b672dcce31877514dfbb9a4c9c8e2377a759a3f5661d5be98e1",
+				"src/lib/components/ui/responsive-dialog/responsive-dialog-trigger.svelte": "aa668e393cc47c143bea93cf47c878c7a8e7c8cf8ee3b7973719132ac113854c",
+				"src/lib/components/ui/responsive-dialog/responsive-dialog.svelte": "e594e48af2f5e833f6966a34b52d0f4728d42664941bc9746156977821ab1383",
+				"src/lib/use-is-mobile.svelte.ts": "0a06fa3be3fa9a7c27d8358280b73ea6cf68037c855dad0fad6c1a1510d5973b"
+			},
+			"dependencies": [],
+			"registryDependencies": [
+				"https://baby-ui.pages.dev/svelte/r/dialog.json",
+				"https://baby-ui.pages.dev/svelte/r/drawer.json",
+				"https://baby-ui.pages.dev/svelte/r/tokens.json"
+			]
 		},
 		"https://baby-ui.pages.dev/svelte/r/rolling-digits.json": {
 			"name": "rolling-digits",

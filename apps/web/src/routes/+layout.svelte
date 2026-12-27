@@ -18,11 +18,13 @@ const nav = [
 	{ href: '/', label: 'Overview', short: 'Overview' },
 	{ href: '/events', label: 'Events', short: 'Events' },
 	{ href: '/replay', label: 'Replay', short: 'Replay' },
-	{ href: '/destinations', label: 'Destinations', short: 'Apps' },
+	{ href: '/connections', label: 'Connections', short: 'Apps' },
 	{ href: '/playground', label: 'Playground', short: 'Playground' },
 ];
 const current = (href: string) => (href === '/' ? page.url.pathname === '/' : page.url.pathname.startsWith(href));
 const band = $derived(data.alerts);
+// Only the Events list has search and j/k; other pages advertise just the jumps.
+const lists = $derived(page.url.pathname === '/events');
 
 // Times render on the server in the viewer's zone once the browser has told it which one that is.
 $effect(() => {
@@ -65,7 +67,7 @@ function onKey(e: KeyboardEvent) {
 	}
 	if (pendingG) {
 		pendingG = false;
-		const to = { o: '/', e: '/events', r: '/replay', d: '/destinations', p: '/playground' }[e.key];
+		const to = { o: '/', e: '/events', r: '/replay', c: '/connections', p: '/playground' }[e.key];
 		if (to) goto(to);
 		return;
 	}
@@ -92,7 +94,11 @@ function onKey(e: KeyboardEvent) {
 
 <header class="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur-sm">
 	<div class="mx-auto flex h-11 max-w-6xl items-center gap-6 px-4">
-		<a href="/" class="shrink-0 font-semibold tracking-tight">Relay</a>
+		<a
+			href="/"
+			class="-mx-1 inline-flex min-h-8 shrink-0 items-center px-1 font-semibold tracking-tight pointer-coarse:min-h-[44px]"
+			>Relay</a
+		>
 		{#if page.url.pathname !== '/login'}
 			<nav class="hidden gap-1 sm:flex" aria-label="Main">
 				{#each nav as item (item.href)}
@@ -127,7 +133,7 @@ function onKey(e: KeyboardEvent) {
 					</p>
 				{/each}
 				{#each band.disabled as name (name)}
-					<a href="/destinations" class="flex items-start gap-1.5 text-destructive-strong hover:underline">
+					<a href="/connections" class="flex items-start gap-1.5 text-destructive-strong hover:underline">
 						<StatusIcon kind="needs" />
 						<span><span class="font-medium">{name} disabled</span> after it answered 410 Gone · re-enable it</span>
 					</a>
@@ -153,22 +159,25 @@ function onKey(e: KeyboardEvent) {
 {#if page.url.pathname !== '/login'}
 	<!-- Phone: tabs at the bottom, in thumb reach, all five visible without scrolling. -->
 	<nav
-		class="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-border bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-sm sm:hidden"
+		class="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-border bg-background/95 px-[max(0.25rem,env(safe-area-inset-right))] pb-[env(safe-area-inset-bottom)] backdrop-blur-sm sm:hidden"
 		aria-label="Main"
 	>
 		{#each nav as item (item.href)}
 			<a
 				href={item.href}
 				aria-current={current(item.href) ? 'page' : undefined}
-				class="flex h-12 items-center justify-center text-[12px] text-muted-foreground aria-[current=page]:font-medium aria-[current=page]:text-foreground aria-[current=page]:shadow-[inset_0_2px_0_var(--primary)]"
+				class="flex h-12 min-w-0 items-center justify-center px-1 text-[12px] text-muted-foreground aria-[current=page]:font-medium aria-[current=page]:text-foreground aria-[current=page]:shadow-[inset_0_2px_0_var(--primary)]"
 			>
 				{item.short}
 			</a>
 		{/each}
 	</nav>
 	<footer class="mx-auto hidden max-w-6xl px-4 pb-6 text-xs text-muted-foreground sm:block">
-		Keys: <kbd class="font-mono">/</kbd> search · <kbd class="font-mono">j</kbd> <kbd class="font-mono">k</kbd> move ·
-		<kbd class="font-mono">Enter</kbd> open · <kbd class="font-mono">g</kbd> then
-		<kbd class="font-mono">o e r d p</kbd> to jump
+		Keys:
+		{#if lists}
+			<kbd class="font-mono">/</kbd> search · <kbd class="font-mono">j</kbd> <kbd class="font-mono">k</kbd> move ·
+			<kbd class="font-mono">Enter</kbd> open ·
+		{/if}
+		<kbd class="font-mono">g</kbd> then <kbd class="font-mono">o e r c p</kbd> to jump
 	</footer>
 {/if}

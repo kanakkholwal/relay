@@ -39,7 +39,7 @@ npx wrangler secret put DEMO_PASSWORD --name relay-web
 pnpm --filter web deploy
 ```
 
-Then add the two playground destinations on **Destinations** (`https://relay-mock.<you>.workers.dev/r/orders` and `/r/analytics`) and update `RELAY_URL` / `MOCK_URL` in `apps/web/cloudflare.config.ts` to your workers.dev subdomain.
+Then add the two playground apps on **Connections** (`https://relay-mock.<you>.workers.dev/r/orders` and `/r/analytics`) and update `RELAY_URL` / `MOCK_URL` in `apps/web/cloudflare.config.ts` to your workers.dev subdomain.
 
 ## Environment
 

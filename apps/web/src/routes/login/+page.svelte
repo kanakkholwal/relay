@@ -1,7 +1,7 @@
 <script lang="ts">
 import { enhance } from '$app/forms';
 import { Button } from '#lib/components/ui/button/index.js';
-import { Field, FieldError, FieldLabel } from '#lib/components/ui/field/index.js';
+import { Field, FieldDescription, FieldError, FieldLabel } from '#lib/components/ui/field/index.js';
 import { Input } from '#lib/components/ui/input/index.js';
 import type { PageProps } from './$types';
 
@@ -22,7 +22,10 @@ let busy = $state(false);
 		};
 	})}
 >
-	<h1 class="text-xl font-semibold tracking-tight">Sign in to Relay</h1>
+	<div>
+		<h1 class="text-xl font-semibold tracking-tight">Sign in to Relay</h1>
+		<p class="mt-1 text-muted-foreground">Holds webhooks from Stripe, Shopify and GitHub until your apps take them.</p>
+	</div>
 	<Field>
 		<FieldLabel for="password">Demo password</FieldLabel>
 		<Input
@@ -35,6 +38,8 @@ let busy = $state(false);
 		/>
 		{#if form?.wrong}
 			<FieldError>That password is not right. It is in the README and the submission message.</FieldError>
+		{:else}
+			<FieldDescription>In the submission message and the README.</FieldDescription>
 		{/if}
 	</Field>
 	<Button type="submit" loading={busy}>Sign in</Button>

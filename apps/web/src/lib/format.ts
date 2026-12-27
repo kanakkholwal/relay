@@ -37,6 +37,25 @@ export function clock(ms: number, tz: string, now = Date.now()): string {
 	}).format(ms);
 }
 
+/** Time of day with seconds, for rows that already sit under a day heading. */
+export function timeOfDay(ms: number, tz: string): string {
+	return new Intl.DateTimeFormat('en-GB', { timeZone: tz, timeStyle: 'medium' }).format(ms);
+}
+
+/** "Today", "Yesterday", "24 Dec", or "24 Dec 2025" outside the current year: a list's day heading. */
+export function dayLabel(ms: number, tz: string, now = Date.now()): string {
+	const key = (t: number) => new Intl.DateTimeFormat('en-CA', { timeZone: tz, dateStyle: 'short' }).format(t);
+	if (key(ms) === key(now)) return 'Today';
+	if (key(ms) === key(now - 86_400_000)) return 'Yesterday';
+	const year = (t: number) => new Intl.DateTimeFormat('en', { timeZone: tz, year: 'numeric' }).format(t);
+	return new Intl.DateTimeFormat('en-GB', {
+		timeZone: tz,
+		day: 'numeric',
+		month: 'short',
+		...(year(ms) === year(now) ? {} : { year: 'numeric' }),
+	}).format(ms);
+}
+
 /** "45 s", "20 min", "2 h 5 min": how long an outage lasted. */
 export function duration(ms: number): string {
 	const s = Math.max(0, Math.round(ms / 1000));

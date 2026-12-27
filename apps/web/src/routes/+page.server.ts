@@ -9,7 +9,7 @@ const WEEK = 7 * 86_400_000;
 export const load: PageServerLoad = async ({ locals }) => {
 	const d1 = db();
 	const now = Date.now();
-	const [incidentRows, needs, stats] = await read('the overview', () =>
+	const [incidentRows, needs, stats, wiring] = await read('the overview', () =>
 		Promise.all([
 			incidents(d1, now - WEEK, now),
 			needsGroups(d1),
@@ -18,16 +18,22 @@ export const load: PageServerLoad = async ({ locals }) => {
 					`SELECT (SELECT COUNT(*) FROM events WHERE received_at > ?1) AS events,
 					   (SELECT COUNT(*) FROM deliveries WHERE state = 'delivered' AND delivered_at > ?1) AS delivered,
 					   (SELECT COUNT(*) FROM deliveries WHERE state IN ('pending', 'retrying', 'delivering')) AS in_flight,
-					   (SELECT COUNT(*) FROM destinations WHERE disabled_at IS NULL) AS apps,
+					   (SELECT COUNT(*) FROM destinations WHERE disabled_at IS NULL AND removed_at IS NULL) AS apps,
 					   (SELECT COUNT(*) FROM events) AS ever`,
 				)
 				.bind(now - 86_400_000)
 				.first<{ events: number; delivered: number; in_flight: number; apps: number; ever: number }>(),
+			d1.batch([
+				d1.prepare(`SELECT name FROM sources WHERE kind != 'generic' ORDER BY created_at`),
+				d1.prepare('SELECT name FROM destinations WHERE removed_at IS NULL ORDER BY created_at'),
+			]),
 		]),
 	);
 	return {
 		incidents: incidentRows.results,
 		needs: needs.results,
+		senders: (wiring[0].results as { name: string }[]).map((r) => r.name),
+		apps: (wiring[1].results as { name: string }[]).map((r) => r.name),
 		stats: stats ?? { events: 0, delivered: 0, in_flight: 0, apps: 0, ever: 0 },
 		now,
 		tz: locals.tz,

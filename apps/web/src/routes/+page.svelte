@@ -41,6 +41,15 @@ const replayHref = (destinationId: string, from?: number, to?: number | null) =>
 	<span class="num text-foreground">{count(data.stats.in_flight)}</span> on the way ·
 	{plural(data.stats.apps, 'app')} receiving
 </p>
+{#if data.senders.length && data.apps.length}
+	<p class="mt-1 text-[13px] text-muted-foreground">
+		<a
+			href="/connections"
+			class="inline-flex items-center hover:text-foreground hover:underline pointer-coarse:min-h-[44px]"
+			>{data.senders.join(', ')} → {data.apps.join(', ')}</a
+		>
+	</p>
+{/if}
 
 {#if form && 'replayed' in form}
 	<Alert variant="success" class="mt-4 max-w-2xl">
@@ -112,7 +121,7 @@ const replayHref = (destinationId: string, from?: number, to?: number | null) =>
 					</div>
 					<div class="flex shrink-0 items-center gap-2">
 						{#if g.disabled_at !== null}
-							<Button href="/destinations" variant="secondary" size="sm">Re-enable app first</Button>
+							<Button href="/connections" variant="secondary" size="sm">Re-enable app first</Button>
 						{:else}
 							<Button href={replayHref(g.destination_id)} variant="ghost" size="sm">Review</Button>
 							<form
@@ -165,8 +174,10 @@ const replayHref = (destinationId: string, from?: number, to?: number | null) =>
 						>
 							<StatusIcon kind={healed(inc) ? 'delivered' : 'needs'} />
 							{#if healed(inc)}
-								All delivered{inc.last_delivered_at ? ` by ${clock(inc.last_delivered_at, data.tz, data.now)}` : ''},
-								nothing needed you.
+								{inc.replayed ? `${plural(inc.replayed, 'event')} needed a replay, all` : 'All'}
+								delivered{inc.last_delivered_at
+									? ` by ${clock(inc.last_delivered_at, data.tz, data.now)}`
+									: ''}{inc.replayed ? '.' : ', nothing needed you.'}
 							{:else if inc.needs}
 								{plural(inc.needs, 'event')} still not delivered.
 								<a
@@ -190,7 +201,8 @@ const replayHref = (destinationId: string, from?: number, to?: number | null) =>
 		<h2 class="font-semibold">No events yet</h2>
 		<p class="mt-1 text-muted-foreground">
 			Send a few from the <a href="/playground" class="text-primary hover:underline">Playground</a>, or paste an ingest
-			URL from <a href="/events" class="text-primary hover:underline">Events</a> into Stripe, Shopify or GitHub.
+			URL from <a href="/connections" class="text-primary hover:underline">Connections</a> into Stripe, Shopify or
+			GitHub.
 		</p>
 	</section>
 {/if}

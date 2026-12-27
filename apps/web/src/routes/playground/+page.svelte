@@ -16,6 +16,13 @@ import {
 	AlertDialogTrigger,
 } from '#lib/components/ui/alert-dialog/index.js';
 import { Button, button } from '#lib/components/ui/button/index.js';
+import {
+	Drawer,
+	DrawerContent,
+	DrawerDescription,
+	DrawerHeader,
+	DrawerTitle,
+} from '#lib/components/ui/drawer/index.js';
 import { NativeSelect, NativeSelectOption } from '#lib/components/ui/native-select/index.js';
 import { ToggleGroup, ToggleGroupItem } from '#lib/components/ui/toggle-group/index.js';
 import { clock, count } from '#lib/format.js';
@@ -34,15 +41,32 @@ let resetOpen = $state(false);
 const source = $derived(data.sources.find((s) => s.kind === kind));
 const ingest = $derived(source ? `${data.relayUrl}/in/${source.token}` : null);
 
-const MODES: { value: string; label: string; hint: string }[] = [
-	{ value: 'ok', label: 'Healthy', hint: 'Answers 200 at once.' },
-	{ value: 'slow', label: 'Slow', hint: 'Answers 200 after 3 s.' },
-	{ value: 'timeout', label: 'Hangs', hint: 'Never answers within the 10 s limit.' },
-	{ value: 'flaky', label: 'Flaky', hint: 'Answers 500 to about half the requests.' },
-	{ value: 'error', label: 'Erroring', hint: 'Answers 500: a bug in its handler.' },
-	{ value: 'down', label: 'Down', hint: 'Answers 503, like a server mid-deploy.' },
-	{ value: 'gone', label: 'Gone', hint: 'Answers 410: the endpoint was removed. Disables the destination.' },
+const MODES: { value: string; label: string; answer: string; hint: string }[] = [
+	{ value: 'ok', label: 'Healthy', answer: '200', hint: 'Answers 200 at once.' },
+	{ value: 'slow', label: 'Slow', answer: '200 after 3 s', hint: 'Answers 200 after 3 s.' },
+	{ value: 'timeout', label: 'Hangs', answer: 'no answer', hint: 'Never answers within the 10 s limit.' },
+	{ value: 'flaky', label: 'Flaky', answer: '500 half the time', hint: 'Answers 500 to about half the requests.' },
+	{ value: 'error', label: 'Erroring', answer: '500', hint: 'Answers 500: a bug in its handler.' },
+	{ value: 'down', label: 'Down', answer: '503', hint: 'Answers 503, like a server mid-deploy.' },
+	{
+		value: 'gone',
+		label: 'Gone',
+		answer: '410',
+		hint: 'Answers 410: the endpoint was removed. Disables the destination.',
+	},
 ];
+const modeOf = (value: string) => MODES.find((m) => m.value === value) ?? MODES[0];
+
+// Phone: one sheet for whichever app's mode is being picked.
+let sheetOpen = $state(false);
+let sheetFor = $state<string | null>(null);
+const sheetApp = $derived(data.receivers.find((r) => r.id === sheetFor) ?? null);
+function pickMode(value: string) {
+	if (sheetApp && sheetApp.mode !== value) setMode(sheetApp.id, value, sheetApp.flaky_percent);
+	sheetOpen = false;
+}
+const RECENT = 8;
+const showAll = $state<Record<string, boolean>>({});
 
 function pickKind(k: Kind) {
 	kind = k;
@@ -127,7 +151,7 @@ const statusTone = (s: number) => (s >= 200 && s < 300 ? '' : 'text-destructive-
 
 <svelte:head><title>Playground · Relay</title></svelte:head>
 
-<div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
+<div>
 	<div>
 		<h1 class="text-xl font-semibold tracking-tight">Playground</h1>
 		<p class="mt-1 max-w-2xl text-muted-foreground">
@@ -135,33 +159,6 @@ const statusTone = (s: number) => (s >= 200 && s < 300 ? '' : 'text-destructive-
 			answer. Break one, watch the other carry on, then bring it back.
 		</p>
 	</div>
-	<AlertDialog bind:open={resetOpen}>
-		<AlertDialogTrigger class={button({ variant: 'ghost', size: 'sm' })}>Reset demo data</AlertDialogTrigger>
-		<AlertDialogContent>
-			<AlertDialogHeader>
-				<AlertDialogTitle>Delete every event and delivery?</AlertDialogTitle>
-				<AlertDialogDescription>
-					Events, attempts, outages and the fake apps' logs are removed, and both apps go back to healthy. Sources,
-					destinations and their URLs stay.
-				</AlertDialogDescription>
-			</AlertDialogHeader>
-			<AlertDialogFooter>
-				<AlertDialogCancel>Keep everything</AlertDialogCancel>
-				<form
-					method="POST"
-					action="?/reset"
-					{@attach enhance(() => async ({ update }) => {
-						await update();
-						resetOpen = false;
-						log = [];
-						burst = null;
-					})}
-				>
-					<AlertDialogAction type="submit" destructive>Delete demo data</AlertDialogAction>
-				</form>
-			</AlertDialogFooter>
-		</AlertDialogContent>
-	</AlertDialog>
 </div>
 
 {#if form && 'error' in form}
@@ -250,7 +247,10 @@ const statusTone = (s: number) => (s >= 200 && s < 300 ? '' : 'text-destructive-
 						<div class="flex items-baseline justify-between gap-3">
 							<h3 id="rcv-{r.id}" class="font-semibold">{r.name}</h3>
 							{#if r.destination}
-								<a href="/destinations" class="truncate text-[13px] text-muted-foreground hover:text-foreground">
+								<a
+									href="/connections"
+									class="inline-flex items-center truncate text-[13px] text-muted-foreground hover:text-foreground pointer-coarse:min-h-[44px]"
+								>
 									{#if r.destination.disabled_at}
 										<span class="text-destructive-strong">disabled in Relay</span>
 									{:else if r.destination.circuit === 'open'}
@@ -264,7 +264,22 @@ const statusTone = (s: number) => (s >= 200 && s < 300 ? '' : 'text-destructive-
 							{/if}
 						</div>
 						<!-- Seven modes do not fit one segmented track at card width, so these are pressed buttons that wrap. -->
-						<fieldset class="flex flex-wrap gap-1">
+						<Button
+							variant="secondary"
+							class="w-full justify-between sm:hidden"
+							aria-label="How {r.name} answers: {modeOf(r.mode).label}. Change"
+							onclick={() => {
+								sheetFor = r.id;
+								sheetOpen = true;
+							}}
+						>
+							<span
+								>{modeOf(r.mode).label}
+								<span class="text-muted-foreground">· answers {modeOf(r.mode).answer}</span></span
+							>
+							<span aria-hidden="true" class="text-muted-foreground">›</span>
+						</Button>
+						<fieldset class="hidden flex-wrap gap-1 sm:flex">
 							<legend class="sr-only">How {r.name} answers</legend>
 							{#each MODES as m (m.value)}
 								<Button
@@ -278,7 +293,7 @@ const statusTone = (s: number) => (s >= 200 && s < 300 ? '' : 'text-destructive-
 								>
 							{/each}
 						</fieldset>
-						<p class="text-[13px] text-muted-foreground">{MODES.find((m) => m.value === r.mode)?.hint}</p>
+						<p class="text-[13px] text-muted-foreground">{modeOf(r.mode).hint}</p>
 					</header>
 					<div class="border-t border-border px-4 py-2 text-[13px] text-muted-foreground">
 						<span class="num text-foreground">{count(r.total)}</span> requests ·
@@ -290,17 +305,16 @@ const statusTone = (s: number) => (s >= 200 && s < 300 ? '' : 'text-destructive-
 					{#if r.recent.length === 0}
 						<p class="border-t border-border px-4 py-3 text-[13px] text-muted-foreground">Nothing received yet.</p>
 					{:else}
-						<ol
-							class="max-h-80 overflow-y-auto border-t border-border px-4 py-1"
-							aria-label="Latest requests to {r.name}"
-						>
-							{#each r.recent as x (x.id)}
-								<li class="flex items-baseline gap-3 py-1 text-[13px]">
+						<ol class="border-t border-border px-4 py-1" aria-label="Latest requests to {r.name}">
+							{#each showAll[r.id] ? r.recent : r.recent.slice(0, RECENT) as x (x.id)}
+								<li class="flex h-7 items-center gap-3 text-[13px] pointer-coarse:h-[44px]">
 									<time class="num shrink-0 whitespace-nowrap text-muted-foreground"
 										>{clock(x.received_at, data.tz, data.now)}</time
 									>
 									{#if x.webhook_id}
-										<a href="/events/{x.webhook_id}" class="min-w-0 truncate font-mono text-xs hover:underline"
+										<a
+											href="/events/{x.webhook_id}"
+											class="inline-flex min-w-0 items-center self-stretch truncate font-mono text-xs hover:underline"
 											>{short(x.webhook_id)}</a
 										>
 									{:else}
@@ -321,6 +335,15 @@ const statusTone = (s: number) => (s >= 200 && s < 300 ? '' : 'text-destructive-
 								</li>
 							{/each}
 						</ol>
+						{#if r.recent.length > RECENT}
+							<Button
+								variant="ghost"
+								size="sm"
+								class="mx-2 mb-2 self-start"
+								onclick={() => (showAll[r.id] = !showAll[r.id])}
+								>{showAll[r.id] ? 'Show the latest 8' : `Show all ${r.recent.length}`}</Button
+							>
+						{/if}
 					{/if}
 				</article>
 			{/each}
@@ -331,3 +354,63 @@ const statusTone = (s: number) => (s >= 200 && s < 300 ? '' : 'text-destructive-
 		</p>
 	</section>
 </div>
+
+<div class="mt-10 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-border pt-4">
+	<p class="text-[13px] text-muted-foreground">Start over with no events, deliveries or outages.</p>
+	<AlertDialog bind:open={resetOpen}>
+		<AlertDialogTrigger class={button({ variant: 'secondary', size: 'sm' })}>Reset demo data</AlertDialogTrigger>
+		<AlertDialogContent>
+			<AlertDialogHeader>
+				<AlertDialogTitle>Delete every event and delivery?</AlertDialogTitle>
+				<AlertDialogDescription>
+					Events, attempts, outages and the fake apps' logs are removed, and both apps go back to healthy. Sources,
+					destinations and their URLs stay.
+				</AlertDialogDescription>
+			</AlertDialogHeader>
+			<AlertDialogFooter>
+				<AlertDialogCancel>Keep everything</AlertDialogCancel>
+				<form
+					method="POST"
+					action="?/reset"
+					{@attach enhance(() => async ({ update }) => {
+						await update();
+						resetOpen = false;
+						log = [];
+						burst = null;
+					})}
+				>
+					<AlertDialogAction type="submit" destructive>Delete demo data</AlertDialogAction>
+				</form>
+			</AlertDialogFooter>
+		</AlertDialogContent>
+	</AlertDialog>
+</div>
+
+<Drawer bind:open={sheetOpen}>
+	<DrawerContent>
+		<DrawerHeader>
+			<DrawerTitle>How {sheetApp?.name ?? 'the app'} answers</DrawerTitle>
+			<DrawerDescription>Relay sees exactly this, over real HTTP.</DrawerDescription>
+		</DrawerHeader>
+		<ul class="flex flex-col pb-[env(safe-area-inset-bottom)]">
+			{#each MODES as m (m.value)}
+				<li>
+					<button
+						type="button"
+						class="flex min-h-13 w-full items-center gap-3 rounded-md px-3 text-left hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring"
+						aria-pressed={sheetApp?.mode === m.value}
+						onclick={() => pickMode(m.value)}
+					>
+						<span class="flex-1">
+							<span class="block font-medium">{m.label}</span>
+							<span class="block text-[13px] text-muted-foreground">{m.hint}</span>
+						</span>
+						{#if sheetApp?.mode === m.value}
+							<StatusIcon kind="delivered" />
+						{/if}
+					</button>
+				</li>
+			{/each}
+		</ul>
+	</DrawerContent>
+</Drawer>

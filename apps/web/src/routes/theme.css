@@ -52,6 +52,12 @@
 	--font-body: "IBM Plex Sans Variable", ui-sans-serif, system-ui, sans-serif;
 	--font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
 
+	/* Decision (product): a 1px field edge at about 3:1 on the canvas (WCAG 1.4.11). Baby UI's 0.5px
+	   hairline measured 1.47:1, so fields vanished on the dark page. Cards and buttons stay borderless. */
+	--field-edge: oklch(1 0 0 / 0.36);
+	--field-edge-hover: oklch(1 0 0 / 0.48);
+	--field-shadow: 0 0 0 1px var(--field-edge);
+	--field-shadow-hover: 0 0 0 1px var(--field-edge-hover);
 	--surface-shadow: 0 1px 0 0 oklch(1 0 0 / 0.04) inset;
 	--overlay-shadow: 0 12px 28px -10px rgb(0 0 0 / 0.5), 0 0 0 1px oklch(1 0 0 / 0.08);
 }
@@ -74,4 +80,28 @@ html {
 time,
 td {
 	font-variant-numeric: tabular-nums;
+}
+
+/* Pickers are a soft fill in Baby UI; here they need the same edge as text fields to be findable. */
+[data-slot="native-select"]:not(:focus-visible) {
+	box-shadow: var(--field-shadow);
+}
+
+[data-slot="native-select"]:not(:focus-visible):hover {
+	box-shadow: var(--field-shadow-hover);
+}
+
+/* Touch: every control reaches 44px, whatever size it was drawn at for a mouse. */
+@media (pointer: coarse) {
+	[data-slot="button"],
+	[data-slot="copy-button"],
+	[data-slot="input"],
+	[data-slot="native-select"],
+	[data-slot="search-input"],
+	[data-slot="tabs-trigger"],
+	[data-slot="toggle-group-item"],
+	[data-toggle-group-item],
+	[data-alert-dialog-trigger] {
+		min-height: 44px;
+	}
 }
